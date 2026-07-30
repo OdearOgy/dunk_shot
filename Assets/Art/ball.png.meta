@@ -6,7 +6,7 @@ TextureImporter:
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,13 +37,13 @@ TextureImporter:
     filterMode: 1
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
+    wrapU: 1
+    wrapV: 1
     wrapW: 0
-  nPOTScale: 1
+  nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -52,9 +52,9 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 0
-  spriteTessellationDetail: -1
-  textureType: 0
+  alphaIsTransparency: 1
+  spriteTessellationDetail: 0.317
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -121,21 +121,121 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
-    outline: []
+    sprites:
+    - serializedVersion: 2
+      name: ball_0
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 11
+        width: 981
+        height: 993
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -490.5, y: 151.5}
+        - {x: -353.5, y: -102.5}
+        - {x: 116.5, y: -102.5}
+        - {x: 116.5, y: 454.5}
+        - {x: -344.5, y: 401.5}
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3853161a5a55b408ab2d4b403acb06b0
+      internalID: 221802755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline:
+    - - {x: -365, y: 362.5}
+      - {x: -421, y: 298.5}
+      - {x: -466, y: 223.5}
+      - {x: -498, y: 129.5}
+      - {x: -512, y: 70.5}
+      - {x: -514, y: 3.5}
+      - {x: -511, y: -74.5}
+      - {x: -493, y: -154.5}
+      - {x: -422, y: -297.5}
+      - {x: -335, y: -390.5}
+      - {x: -218, y: -467.5}
+      - {x: -108, y: -503.5}
+      - {x: -12, y: -512.5}
+      - {x: 113, y: -502.5}
+      - {x: 198, y: -475.5}
+      - {x: 278, y: -430.5}
+      - {x: 318, y: -405.5}
+      - {x: 357, y: -368.5}
+      - {x: 397, y: -326.5}
+      - {x: 432, y: -275.5}
+      - {x: 479, y: -193.5}
+      - {x: 500, y: -118.5}
+      - {x: 514, y: -44.5}
+      - {x: 511, y: 54.5}
+      - {x: 492, y: 149.5}
+      - {x: 460, y: 228.5}
+      - {x: 415, y: 306.5}
+      - {x: 328, y: 400.5}
+      - {x: 264, y: 441.5}
+      - {x: 163, y: 489.5}
+      - {x: 61, y: 512.5}
+      - {x: -39, y: 513.5}
+      - {x: -119, y: 500.5}
+      - {x: -217, y: 468.5}
+      - {x: -312, y: 410.5}
     customData: 
-    physicsShape: []
+    physicsShape:
+    - - {x: -365, y: 362.5}
+      - {x: -421, y: 298.5}
+      - {x: -466, y: 223.5}
+      - {x: -498, y: 129.5}
+      - {x: -512, y: 70.5}
+      - {x: -514, y: 3.5}
+      - {x: -511, y: -74.5}
+      - {x: -493, y: -154.5}
+      - {x: -422, y: -297.5}
+      - {x: -335, y: -390.5}
+      - {x: -218, y: -467.5}
+      - {x: -108, y: -503.5}
+      - {x: -12, y: -512.5}
+      - {x: 113, y: -502.5}
+      - {x: 198, y: -475.5}
+      - {x: 278, y: -430.5}
+      - {x: 318, y: -405.5}
+      - {x: 357, y: -368.5}
+      - {x: 397, y: -326.5}
+      - {x: 432, y: -275.5}
+      - {x: 479, y: -193.5}
+      - {x: 500, y: -118.5}
+      - {x: 514, y: -44.5}
+      - {x: 511, y: 54.5}
+      - {x: 492, y: 149.5}
+      - {x: 460, y: 228.5}
+      - {x: 415, y: 306.5}
+      - {x: 328, y: 400.5}
+      - {x: 264, y: 441.5}
+      - {x: 163, y: 489.5}
+      - {x: 61, y: 512.5}
+      - {x: -39, y: 513.5}
+      - {x: -119, y: 500.5}
+      - {x: -217, y: 468.5}
+      - {x: -312, y: 410.5}
     bones: []
-    spriteID: 
-    internalID: 0
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
     vertices: []
     indices: 
     edges: []
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
-    nameFileIdTable: {}
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      ball_0: 221802755
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
