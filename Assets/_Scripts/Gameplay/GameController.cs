@@ -22,6 +22,11 @@ namespace DunkShot
     private Vector2 _pointerWorld;
     private Vector3 _hoopRestPos;
     private Quaternion _hoopRestRot;
+    private float _ballRadius;
+    private float _bounciness;
+    private Collider2D _leftWall;
+    private Collider2D _rightWall;
+    private Collider2D _floor;
 
     private void Awake()
     {
@@ -46,7 +51,21 @@ namespace DunkShot
     {
       _hoopRestPos = hoop.position;
       _hoopRestRot = hoop.rotation;
+
+      CircleCollider2D ballCol = ball.GetComponent<CircleCollider2D>();
+      _ballRadius = ballCol.radius * Mathf.Max(ball.transform.lossyScale.x, ball.transform.lossyScale.y);
+      _bounciness = ball.Rb.sharedMaterial != null ? ball.Rb.sharedMaterial.bounciness : 0.45f;
+      _leftWall = FindBoundary("BOUNDARIES_LEFT");
+      _rightWall = FindBoundary("BOUNDARIES_RIGHT");
+      _floor = FindBoundary("BOUNDARIES_FLOOR");
+
       GameManager.Instance.SetState(GameState.IntroDrop);
+    }
+
+    private static Collider2D FindBoundary(string tag)
+    {
+      GameObject go = GameObject.FindGameObjectWithTag(tag);
+      return go != null ? go.GetComponent<Collider2D>() : null;
     }
 
     private void Update()
@@ -97,7 +116,6 @@ namespace DunkShot
       {
         _aiming = false;
         ball.HideTrajectory();
-        ResetHoop();
 
         Vector2 drag = _pointerWorld - _pressWorldPos;
         float dragDist = drag.magnitude;
