@@ -13,10 +13,10 @@ GameObject:
   - component: {fileID: 7073081955312897993}
   - component: {fileID: 818851086865023927}
   - component: {fileID: 9086953508628444845}
-  - component: {fileID: 817887827952016766}
+  - component: {fileID: 7196877982247827567}
   m_Layer: 0
   m_Name: Ball
-  m_TagString: Untagged
+  m_TagString: BALL
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -268,7 +268,7 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
---- !u!114 &817887827952016766
+--- !u!114 &7196877982247827567
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,12 +279,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aea10f8ae1528403aa1214e64808af6a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DunkShot.BallController
-  inputRadius: 1
-  maxDragDistance: 3
-  powerMultiplier: 5
+  m_EditorClassIdentifier: Assembly-CSharp::DunkShot.Ball
+  rb: {fileID: 7073081955312897993}
+  sr: {fileID: 7958389754880146854}
   trajectoryLine: {fileID: 9086953508628444845}
-  maxTrajectoryPoints: 30
-  trajectoryStepTime: 0.03
-  rotationMultiplier: 10
-  launchCirclePrefab: {fileID: 4498949805192182316, guid: 9168200d5120a4a86b9b2d3f5f1890f8, type: 3}
+  settledThreshold: 0.15
+  restingThreshold: 0.05

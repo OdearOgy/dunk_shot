@@ -1,53 +1,69 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 namespace DunkShot
 {
+  [DefaultExecutionOrder(-90)]
   public class InputManager : MonoBehaviour
   {
-    public static InputManager Instance { get; private set; }
-    private GameInputActions input;
+        public static InputManager Instance { get; private set; }
+        private GameInputActions input;
 
-    public System.Action OnAim;
-    public System.Action OnAimRelease;
+        public Vector2 PointerScreenPos { get; private set; }
+        public bool IsPressed { get; private set; }
 
-    private void Awake()
-    {
-      if (Instance != null)
-      {
-        Destroy(gameObject);
-        return;
-      }
+        public System.Action<Vector2> OnPress;
+        public System.Action<Vector2> OnDrag;
+        public System.Action<Vector2> OnRelease;
 
-      Instance = this;
-      DontDestroyOnLoad(gameObject);
+        private void Awake()
+        {
+            if (Instance != null)
+            {
+                Destroy(gameObject);
+                return;
+            }
 
-      input = new GameInputActions();
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            input = new GameInputActions();
+        }
+
+        private void OnEnable()
+        {
+            input.Gameplay.Aim.performed += HandleAim;
+            input.Gameplay.AimRelease.started += HandlePress;
+            input.Gameplay.AimRelease.canceled += HandleRelease;
+            input.Enable();
+        }
+
+        private void OnDisable()
+        {
+            input.Gameplay.Aim.performed -= HandleAim;
+            input.Gameplay.AimRelease.started -= HandlePress;
+            input.Gameplay.AimRelease.canceled -= HandleRelease;
+            input.Disable();
+        }
+
+        private void HandleAim(InputAction.CallbackContext ctx)
+        {
+            PointerScreenPos = ctx.ReadValue<Vector2>();
+            if (IsPressed)
+            {
+                OnDrag?.Invoke(PointerScreenPos);
+            }
+        }
+
+        private void HandlePress(InputAction.CallbackContext ctx)
+        {
+            IsPressed = true;
+            OnPress?.Invoke(PointerScreenPos);
+        }
+
+        private void HandleRelease(InputAction.CallbackContext ctx)
+        {
+            IsPressed = false;
+            OnRelease?.Invoke(PointerScreenPos);
+        }
     }
-
-    private void OnEnable()
-    {
-      input.Gameplay.Aim.performed += HandleAim;
-      input.Gameplay.AimRelease.performed += HandleAimRelease;
-      input.Enable();
-    }
-
-    private void OnDisable()
-    {
-      input.Gameplay.Aim.performed -= HandleAim;
-      input.Gameplay.AimRelease.performed -= HandleAimRelease;
-      input.Disable();
-    }
-
-    private void HandleAim(InputAction.CallbackContext ctx)
-    {
-      OnAim?.Invoke();
-    }
-
-    private void HandleAimRelease(InputAction.CallbackContext ctx)
-    {
-      OnAimRelease?.Invoke();
-    }
-  }
 }

@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 8027096428709009764}
   - component: {fileID: 6673065065673887619}
   - component: {fileID: 3525402391578584576}
+  - component: {fileID: 6265407561345400694}
   m_Layer: 0
   m_Name: net
   m_TagString: Untagged
@@ -398,6 +399,18 @@ PolygonCollider2D:
       - {x: 0.005, y: -1.3349999}
       - {x: 0.545, y: -1.275}
   m_UseDelaunayMesh: 1
+--- !u!114 &6265407561345400694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1173860400807892409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42fdbd09e53e443d395a346a894fd3bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DunkShot.HoopTrigger
 --- !u!1 &2322385173394535741
 GameObject:
   m_ObjectHideFlags: 0
