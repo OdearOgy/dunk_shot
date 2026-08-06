@@ -624,13 +624,13 @@ MonoBehaviour:
   ball: {fileID: 190469389}
   currentHoop: {fileID: 49125228}
   launchCirclePrefab: {fileID: 4498949805192182316, guid: 9168200d5120a4a86b9b2d3f5f1890f8, type: 3}
-  ballHangDistance: -2
-  maxSwingAngle: 10
-  rotationMultiplier: 1
-  powerMultiplier: 1
-  inputRadius: 0
+  ballHangDistance: 2
+  maxSwingAngle: 360
+  rotationMultiplier: 20
+  powerMultiplier: 5
+  inputRadius: 1
   trajectoryPoints: 30
-  trajectoryStep: 0.03
+  trajectoryStep: 2
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0
