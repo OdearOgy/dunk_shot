@@ -188,11 +188,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.59
+      value: 0.44
       objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.99
+      value: -0.57
       objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.z
@@ -549,11 +549,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.14
+      value: 0.08
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.82
+      value: 0.59
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -622,14 +622,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
-  currentHoop: {fileID: 49125228}
-  ballDistanceFromHoop: 1.2
-  rotationSpeed: 1.5
-  maxAngle: 75
+  hoop: {fileID: 49125228}
   powerMultiplier: 10
-  minDrag: 0.15
-  trajectoryPoints: 30
-  trajectoryStep: 2
+  maxPower: 100
+  minDrag: 0.5
+  trajectoryPoints: 5
+  trajectoryStep: 3
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0

@@ -11,7 +11,6 @@ namespace DunkShot
       Rigidbody2D rb = other.GetComponent<Rigidbody2D>();
       if (rb == null) return;
 
-      // Ball must be moving downward through the net
       if (rb.linearVelocity.y < -0.1f)
       {
         GameController.Instance?.OnBallScored();
