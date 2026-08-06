@@ -149,8 +149,6 @@ namespace DunkShot
 
       Vector2 launchDir = -drag / dragDist;
 
-      // Rim opening is local +Y -> aim it along the launch direction,
-      // pivoting around the ball so the hoop tilts in place.
       float targetAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f;
       float delta = Mathf.DeltaAngle(hoop.eulerAngles.z, targetAngle);
       hoop.RotateAround(ball.transform.position, Vector3.forward, delta);
