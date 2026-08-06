@@ -622,8 +622,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
-  powerMultiplier: 18
-  maxDrag: 3
+  currentHoop: {fileID: 49125228}
+  ballDistanceFromHoop: 1.2
+  rotationSpeed: 1.5
+  maxAngle: 75
+  powerMultiplier: 10
   minDrag: 0.15
   trajectoryPoints: 30
   trajectoryStep: 2
