@@ -5,19 +5,17 @@ namespace DunkShot
   public class Ball : MonoBehaviour
   {
     [SerializeField] private Rigidbody2D rb;
-    [SerializeField] private SpriteRenderer sr;
     [SerializeField] private LineRenderer trajectoryLine;
-    [SerializeField] private float settledThreshold = 0.15f;
-    [SerializeField] private float restingThreshold = 0.05f;
+    [SerializeField] private float settledSpeed = 0.15f;
 
     public Rigidbody2D Rb => rb;
 
-    public void SetKinematic(bool kinematic)
+    public void SetKinematic(bool on)
     {
-      rb.bodyType = kinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
+      rb.bodyType = on ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
     }
 
-    public void ResetPhysics()
+    public void Stop()
     {
       rb.linearVelocity = Vector2.zero;
       rb.angularVelocity = 0f;
@@ -28,26 +26,15 @@ namespace DunkShot
       rb.linearVelocity = velocity;
     }
 
-    public void SetPosition(Vector2 pos)
+    public void MoveTo(Vector2 pos)
     {
-      transform.position = pos;
-    }
-
-    public void SetRotation(float zAngle)
-    {
-      transform.rotation = Quaternion.Euler(0, 0, zAngle);
+      rb.position = pos;
     }
 
     public bool IsSettled()
     {
-      return rb.linearVelocity.magnitude < settledThreshold
-          && Mathf.Abs(rb.angularVelocity) < settledThreshold;
-    }
-
-    public bool IsResting()
-    {
-      return rb.linearVelocity.magnitude < restingThreshold
-          && Mathf.Abs(rb.angularVelocity) < restingThreshold;
+      return rb.linearVelocity.magnitude < settledSpeed
+          && Mathf.Abs(rb.angularVelocity) < settledSpeed;
     }
 
     public void ShowTrajectory(Vector3[] points, int count)
@@ -60,24 +47,6 @@ namespace DunkShot
     public void HideTrajectory()
     {
       trajectoryLine.positionCount = 0;
-    }
-
-    public void SpawnLaunchCircle(GameObject prefab)
-    {
-      if (prefab != null)
-      {
-        GameObject circle = Instantiate(prefab, transform.position, Quaternion.identity);
-        Destroy(circle, 0.6f);
-      }
-    }
-
-    private void FixedUpdate()
-    {
-      // Rotate ball while flying based on speed
-      if (!IsSettled() && rb.linearVelocity.magnitude > 0.1f)
-      {
-        rb.angularVelocity = -rb.linearVelocity.magnitude * 10f;
-      }
     }
   }
 }
