@@ -627,7 +627,11 @@ MonoBehaviour:
   maxPower: 100
   minDrag: 0.5
   trajectoryPoints: 5
-  trajectoryStep: 3
+  trajectoryStep: 10
+  trajectoryCollisionMask:
+    serializedVersion: 2
+    m_Bits: 64
+  maxTrajectoryBounces: 1
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0
@@ -655,7 +659,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1303771151}
   - component: {fileID: 1303771152}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floor
   m_TagString: BOUNDARIES_FLOOR
   m_Icon: {fileID: 0}
@@ -733,7 +737,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1411228409}
   - component: {fileID: 1411228410}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Right
   m_TagString: BOUNDARIES_RIGHT
   m_Icon: {fileID: 0}
@@ -855,7 +859,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2010712835}
   - component: {fileID: 2010712836}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Left
   m_TagString: BOUNDARIES_LEFT
   m_Icon: {fileID: 0}

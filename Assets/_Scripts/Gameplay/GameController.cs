@@ -14,6 +14,8 @@ namespace DunkShot
     [SerializeField] private float minDrag = 0.1f;
     [SerializeField] private int trajectoryPoints = 30;
     [SerializeField] private float trajectoryStep = 0.03f;
+    [SerializeField] private LayerMask trajectoryCollisionMask;
+    [SerializeField] private int maxTrajectoryBounces = 5;
 
     private GameInputActions _input;
     private Camera _cam;
@@ -159,10 +161,49 @@ namespace DunkShot
       Vector2 pos = ball.transform.position;
 
       Vector3[] pts = new Vector3[trajectoryPoints];
-      for (int i = 0; i < trajectoryPoints; i++)
+      pts[0] = ball.transform.position;
+      int bounceCount = 0;
+      for (int i = 1; i < trajectoryPoints; i++)
       {
         pts[i] = pos;
-        pos += vel * trajectoryStep;
+        Vector2 stepVel = vel * trajectoryStep;
+        Vector2 nextPos = pos + stepVel;
+
+        RaycastHit2D hit = Physics2D.CircleCast(
+          pos,
+          _ballRadius,
+          stepVel.normalized,
+          stepVel.magnitude,
+          trajectoryCollisionMask);
+
+        bool validHit = hit.collider != null
+                     && hit.collider.gameObject != ball.gameObject
+                     && hit.fraction > 0.001f
+                     && hit.fraction <= 1f;
+
+        if (validHit)
+        {
+          Vector2 hitPoint = hit.centroid;
+          pts[i] = hitPoint;
+
+          if (bounceCount >= maxTrajectoryBounces)
+          {
+            for (int j = i + 1; j < trajectoryPoints; j++)
+              pts[j] = hitPoint;
+            break;
+          }
+
+          float vn = Vector2.Dot(vel, hit.normal);
+          Vector2 vNormal = vn * hit.normal;
+          Vector2 vTangent = vel - vNormal;
+          vel = vTangent - vNormal * _bounciness;
+
+          pos = hitPoint + hit.normal * 0.01f;
+          bounceCount++;
+          continue;
+        }
+
+        pos = nextPos;
         vel += gravity * trajectoryStep;
       }
 
