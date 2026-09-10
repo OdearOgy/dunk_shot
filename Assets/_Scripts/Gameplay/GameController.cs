@@ -162,10 +162,11 @@ namespace DunkShot
 
       Vector3[] pts = new Vector3[trajectoryPoints];
       pts[0] = ball.transform.position;
+      int pointCount = 1;
+
       int bounceCount = 0;
       for (int i = 1; i < trajectoryPoints; i++)
       {
-        pts[i] = pos;
         Vector2 stepVel = vel * trajectoryStep;
         Vector2 nextPos = pos + stepVel;
 
@@ -181,33 +182,41 @@ namespace DunkShot
                      && hit.fraction > 0.001f
                      && hit.fraction <= 1f;
 
-        if (validHit)
+        Vector2 normal = validHit ? hit.normal : Vector2.zero;
+        if (validHit && Vector2.Dot(stepVel, normal) > 0f)
+          normal = -normal;
+
+        float vn = validHit ? Vector2.Dot(vel, normal) : 0f;
+        bool approaching = validHit && vn < 0f;
+
+        if (approaching)
         {
           Vector2 hitPoint = hit.centroid;
-          pts[i] = hitPoint;
+          pts[pointCount++] = hitPoint;
 
           if (bounceCount >= maxTrajectoryBounces)
-          {
-            for (int j = i + 1; j < trajectoryPoints; j++)
-              pts[j] = hitPoint;
             break;
-          }
 
-          float vn = Vector2.Dot(vel, hit.normal);
-          Vector2 vNormal = vn * hit.normal;
+          Vector2 vNormal = vn * normal;
           Vector2 vTangent = vel - vNormal;
           vel = vTangent - vNormal * _bounciness;
 
-          pos = hitPoint + hit.normal * 0.01f;
+          pos = hitPoint + normal * 0.01f;
           bounceCount++;
-          continue;
+        }
+        else
+        {
+          pos = nextPos;
+          pts[pointCount++] = pos;
         }
 
-        pos = nextPos;
         vel += gravity * trajectoryStep;
+
+        if (vel.magnitude < 0.3f && pos.y <= ball.transform.position.y)
+          break;
       }
 
-      ball.ShowTrajectory(pts, trajectoryPoints);
+      ball.ShowTrajectory(pts, pointCount);
     }
 
     private void ResetHoop()
