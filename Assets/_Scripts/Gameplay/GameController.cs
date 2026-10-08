@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DunkShot
@@ -8,25 +10,54 @@ namespace DunkShot
 
     [SerializeField] private BallController ball;
     [SerializeField] private Transform hoop;
-    [SerializeField] private Transform hoopPivot;
-    [SerializeField] private float hoopAimOffset = 0f;
-    [SerializeField] private float powerMultiplier = 12f;
-    [SerializeField] private float maxPower = 30f;
-    [SerializeField] private float minDrag = 0.1f;
+    [SerializeField] private float powerMultiplier = 20f;
+    [SerializeField] private float maxPower = 170f;
+    [SerializeField] private float minDrag = 0.2f;
     [SerializeField] private float pressRadius = 1.5f;
     [SerializeField] private int trajectoryPoints = 100;
     [SerializeField] private int maxTrajectoryBounces = 3;
     [SerializeField] private float trajectoryBounciness = 0.55f;
     [SerializeField] private LayerMask trajectoryCollisionMask;
 
+    [Header("Hoop layout")]
+    [SerializeField] private float hoopVerticalSpacing = 2.8f;
+    [SerializeField] private float hoopHorizontalOffset = 1.2f;
+    [SerializeField] private float firstHoopY = -1.5f;
+    [SerializeField] private float hoopAimOffset = 0f;
+
+    [Header("Ball drop")]
+    [SerializeField] private float dropHeight = 3.5f;
+    [SerializeField] private float captureTimeout = 1.6f;
+
+    [Header("Camera")]
+    [SerializeField] private float cameraLerp = 6f;
+
     private Camera _cam;
+    private Transform _boundaries;
+    private Transform _floor;
+    private Collider2D _floorCollider;
+    private Transform _template;
+    private HudController _hud;
+
+    private readonly List<HoopController> _hoops = new List<HoopController>();
+
     private bool _aiming;
     private Vector2 _pressWorldPos;
     private Vector2 _pointerWorld;
-    private Quaternion _hoopRestRot;
-    private Vector3 _hoopPivotWorld;
+    private Vector2 _aimPivot;
     private float _ballRadius;
     private float _bounciness;
+
+    private int _currentIndex;
+    private int _score;
+    private float _shotTimer;
+    private float _dropTimer;
+    private float _settleTimer;
+
+    private float _camBaseY;
+    private float _worldBaseY;
+    private float _cameraY;
+    private float _targetCameraY;
 
     private void Awake()
     {
@@ -53,62 +84,323 @@ namespace DunkShot
 
     private void Start()
     {
-      _hoopRestRot = hoop.rotation;
-      _hoopPivotWorld = hoopPivot != null ? hoopPivot.position : GetHoopTopCenter();
-      ball.transform.SetParent(hoop, true);
+      GameObject floorGo = GameObject.FindGameObjectWithTag("BOUNDARIES_FLOOR");
+      if (floorGo != null)
+      {
+        _floor = floorGo.transform;
+        _floorCollider = floorGo.GetComponent<Collider2D>();
+        _boundaries = _floor.parent;
+      }
+
+      if (_boundaries != null)
+        _worldBaseY = _boundaries.position.y;
+
+      if (_cam != null)
+        _camBaseY = _cam.transform.position.y;
 
       CircleCollider2D ballCol = ball.GetComponent<CircleCollider2D>();
       _ballRadius = ballCol.radius * Mathf.Max(ball.transform.lossyScale.x, ball.transform.lossyScale.y);
       _bounciness = ball.Rb.sharedMaterial != null ? ball.Rb.sharedMaterial.bounciness : trajectoryBounciness;
 
-      GameManager.Instance.SetState(GameState.IntroDrop);
+      _template = Instantiate(hoop.gameObject).transform;
+      _template.name = "HoopTemplate";
+      _template.gameObject.SetActive(false);
+      if (_template.GetComponent<HoopController>() == null)
+        _template.gameObject.AddComponent<HoopController>();
+
+      hoop.gameObject.SetActive(false);
+
+      _hud = GetComponent<HudController>();
+      if (_hud == null)
+        _hud = gameObject.AddComponent<HudController>();
+
+      StartRun();
+    }
+
+    private void StartRun()
+    {
+      StopAllCoroutines();
+
+      for (int i = 0; i < _hoops.Count; i++)
+      {
+        if (_hoops[i] != null)
+          Destroy(_hoops[i].gameObject);
+      }
+      _hoops.Clear();
+
+      _score = 0;
+      _currentIndex = 0;
+      _aiming = false;
+      _shotTimer = 0f;
+
+      _hud.SetScore(0);
+      _hud.HideGameOver();
+
+      CreateHoop(0, false, false);
+      CreateHoop(1, true, true);
+
+      _targetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
+      _cameraY = _targetCameraY;
+      ApplyCamera(_cameraY);
+
+      BeginDrop();
+    }
+
+    private Vector2 DesiredMouth(int index)
+    {
+      int side = (index % 2 == 0) ? -1 : 1;
+      return new Vector2(side * hoopHorizontalOffset, firstHoopY + index * hoopVerticalSpacing);
+    }
+
+    private HoopController CreateHoop(int index, bool isTarget, bool playPop)
+    {
+      GameObject go = Instantiate(_template.gameObject);
+      go.name = "Hoop_" + index;
+      go.SetActive(true);
+
+      HoopController hc = go.GetComponent<HoopController>();
+      if (hc == null)
+        hc = go.AddComponent<HoopController>();
+
+      Vector2 desired = DesiredMouth(index);
+      Vector2 mouthOffset = hc.MouthWorld - (Vector2)go.transform.position;
+      go.transform.position = desired - mouthOffset;
+
+      hc.Configure(index, isTarget, this);
+
+      while (_hoops.Count <= index)
+        _hoops.Add(null);
+      _hoops[index] = hc;
+
+      if (playPop)
+        hc.PlaySpawnPop();
+
+      return hc;
+    }
+
+    private void BeginDrop()
+    {
+      HoopController current = _hoops[_currentIndex];
+      Vector2 mouth = current.MouthWorld;
+
+      ball.SetKinematic(true);
+      ball.Stop();
+      ball.HideTrajectory();
+      ball.MoveTo(new Vector2(mouth.x, mouth.y + dropHeight));
+      ball.SetKinematic(false);
+
+      _dropTimer = 0f;
+      GameManager.Instance?.SetState(GameState.IntroDrop);
+    }
+
+    private void CaptureBall()
+    {
+      HoopController current = _hoops[_currentIndex];
+      ball.SetKinematic(true);
+      ball.Stop();
+      ball.MoveTo(current.RestPoint);
+    }
+
+    private void ResetCurrentHoopRotation()
+    {
+      HoopController current = _hoops[_currentIndex];
+      if (current != null)
+        current.transform.rotation = Quaternion.identity;
+    }
+
+    private void ApplyCamera(float y)
+    {
+      if (_cam != null)
+      {
+        Vector3 p = _cam.transform.position;
+        _cam.transform.position = new Vector3(p.x, _camBaseY + y, p.z);
+      }
+
+      if (_boundaries != null)
+      {
+        Vector3 p = _boundaries.position;
+        _boundaries.position = new Vector3(p.x, _worldBaseY + y, p.z);
+      }
+    }
+
+    private void LateUpdate()
+    {
+      if (Mathf.Abs(_cameraY - _targetCameraY) > 0.001f)
+      {
+        _cameraY = Mathf.Lerp(_cameraY, _targetCameraY, 1f - Mathf.Exp(-cameraLerp * Time.deltaTime));
+        ApplyCamera(_cameraY);
+      }
     }
 
     private void Update()
     {
-      if (GameManager.Instance == null) return;
+      if (GameManager.Instance == null)
+        return;
 
       switch (GameManager.Instance.State)
       {
         case GameState.IntroDrop:
-          if (ball.IsSettled())
-            GameManager.Instance.SetState(GameState.Aiming);
+          UpdateDrop();
           break;
 
         case GameState.Aiming:
-          if (_aiming) UpdateAiming();
+          if (_aiming)
+            UpdateAiming();
           break;
 
         case GameState.Shooting:
-          if (ball.IsSettled())
-            GameManager.Instance.SetState(GameState.GameOver);
+          CheckShot();
           break;
       }
     }
 
+    private void UpdateDrop()
+    {
+      _dropTimer += Time.deltaTime;
+
+      bool reachedHoop = ball.Rb.position.y <= _hoops[_currentIndex].MouthWorld.y
+                      && ball.Rb.linearVelocity.y < 0f;
+
+      if (reachedHoop || _dropTimer >= captureTimeout)
+      {
+        CaptureBall();
+        GameManager.Instance.SetState(GameState.Aiming);
+      }
+    }
+
+    private void CheckShot()
+    {
+      _shotTimer += Time.deltaTime;
+
+      bool reachedFloor = _floorCollider != null
+                        && ball.Rb.position.y - _ballRadius <= _floorCollider.bounds.max.y + 0.05f;
+
+      if (reachedFloor)
+      {
+        ball.Stop();
+        ball.SetKinematic(true);
+        OnMiss();
+        return;
+      }
+
+      if (ball.IsSettled())
+        _settleTimer += Time.deltaTime;
+      else
+        _settleTimer = 0f;
+
+      if (_settleTimer >= 0.25f)
+      {
+        ball.Stop();
+        ball.SetKinematic(true);
+        GameManager.Instance.SetState(GameState.Aiming);
+      }
+    }
+
+    private void OnMiss()
+    {
+      if (_currentIndex == 0)
+      {
+        BeginDrop();
+        return;
+      }
+
+      GameManager.Instance.SetState(GameState.GameOver);
+      _hud.ShowGameOver(_score);
+    }
+
+    public void OnBallScored(HoopController scoredHoop)
+    {
+      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Shooting)
+        return;
+
+      if (scoredHoop == null || scoredHoop.Index != _currentIndex + 1)
+        return;
+
+      GameManager.Instance.SetState(GameState.Scoring);
+      StartCoroutine(ScoreRoutine());
+    }
+
+    private IEnumerator ScoreRoutine()
+    {
+      ball.HideTrajectory();
+
+      _score++;
+      _hud.SetScore(_score);
+
+      int scoredIndex = _currentIndex + 1;
+      HoopController oldCurrent = _hoops[_currentIndex];
+
+      if (oldCurrent != null)
+      {
+        oldCurrent.GrayOut();
+        oldCurrent.Despawn();
+      }
+
+      _currentIndex = scoredIndex;
+      _hoops[_currentIndex].SetTarget(false);
+
+      CreateHoop(_currentIndex + 1, true, true);
+
+      _targetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
+
+      float timer = 0f;
+      while (timer < captureTimeout)
+      {
+        bool reachedHoop = ball.Rb.position.y <= _hoops[_currentIndex].MouthWorld.y
+                        && ball.Rb.linearVelocity.y < 0f;
+        if (reachedHoop)
+          break;
+
+        timer += Time.deltaTime;
+        yield return null;
+      }
+
+      CaptureBall();
+
+      if (GameManager.Instance != null && GameManager.Instance.State == GameState.Scoring)
+        GameManager.Instance.SetState(GameState.Aiming);
+    }
+
     private void HandlePress(Vector2 screenPos)
     {
-      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Aiming) return;
+      if (GameManager.Instance == null)
+        return;
+
+      if (GameManager.Instance.State == GameState.GameOver)
+      {
+        StartRun();
+        return;
+      }
+
+      if (GameManager.Instance.State != GameState.Aiming)
+        return;
 
       _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
       _pressWorldPos = _pointerWorld;
 
-      if (Vector2.Distance(_pointerWorld, ball.transform.position) > pressRadius) return;
+      if (Vector2.Distance(_pointerWorld, ball.transform.position) > pressRadius)
+        return;
 
       _aiming = true;
+      _settleTimer = 0f;
+      _aimPivot = _hoops[_currentIndex].MouthWorld;
       ball.SetKinematic(true);
       ball.Stop();
     }
 
     private void HandleDrag(Vector2 screenPos)
     {
-      if (!_aiming) return;
+      if (!_aiming)
+        return;
+
       _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
     }
 
     private void HandleRelease(Vector2 screenPos)
     {
-      if (!_aiming) return;
+      if (!_aiming)
+        return;
+
       _aiming = false;
       ball.HideTrajectory();
 
@@ -116,6 +408,8 @@ namespace DunkShot
 
       Vector2 drag = _pointerWorld - _pressWorldPos;
       float dragDist = drag.magnitude;
+
+      ResetCurrentHoopRotation();
 
       if (dragDist < minDrag)
       {
@@ -126,6 +420,8 @@ namespace DunkShot
       Vector2 launchDir = -drag / dragDist;
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
 
+      _shotTimer = 0f;
+      _settleTimer = 0f;
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
       ball.Launch(launchDir * power);
@@ -144,10 +440,13 @@ namespace DunkShot
 
       Vector2 launchDir = -drag / dragDist;
 
-      float aimAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f + hoopAimOffset;
-      float targetZ = _hoopRestRot.eulerAngles.z + aimAngle;
-      float hoopDelta = Mathf.DeltaAngle(hoop.eulerAngles.z, targetZ);
-      hoop.RotateAround(_hoopPivotWorld, Vector3.forward, hoopDelta);
+      HoopController current = _hoops[_currentIndex];
+      if (current != null)
+      {
+        float aimAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f + hoopAimOffset;
+        float delta = Mathf.DeltaAngle(current.transform.eulerAngles.z, aimAngle);
+        current.transform.RotateAround(_aimPivot, Vector3.forward, delta);
+      }
 
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
       Vector2 vel = launchDir * power;
@@ -213,40 +512,6 @@ namespace DunkShot
       }
 
       ball.ShowTrajectory(pts, count);
-    }
-
-    private Vector3 GetHoopTopCenter()
-    {
-      Renderer[] renderers = hoop.GetComponentsInChildren<Renderer>();
-      bool has = false;
-      Bounds bounds = default;
-      for (int i = 0; i < renderers.Length; i++)
-      {
-        Transform t = renderers[i].transform;
-        if (t == ball.transform || t.IsChildOf(ball.transform))
-          continue;
-
-        if (!has)
-        {
-          bounds = renderers[i].bounds;
-          has = true;
-        }
-        else
-        {
-          bounds.Encapsulate(renderers[i].bounds);
-        }
-      }
-
-      if (!has)
-        return hoop.position;
-
-      return new Vector3(bounds.center.x, bounds.max.y, hoop.position.z);
-    }
-
-    public void OnBallScored()
-    {
-      if (GameManager.Instance.State != GameState.Shooting) return;
-      Debug.Log("SCORED");
     }
   }
 }

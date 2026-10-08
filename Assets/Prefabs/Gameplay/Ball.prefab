@@ -157,7 +157,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
+  m_Radius: 0.0001
 --- !u!120 &9086953508628444845
 LineRenderer:
   serializedVersion: 3
@@ -281,4 +281,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.Ball
   rb: {fileID: 7073081955312897993}
-  trajectoryLine: {fileID: 9086953508628444845}
+  trajectoryDot: {fileID: 0}
+  dotSpacing: 0.3
+  dotSize: 0.11
+  dotColor: {r: 1, g: 1, b: 1, a: 1}
+  dotSortingOrder: 0

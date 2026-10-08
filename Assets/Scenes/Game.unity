@@ -186,13 +186,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Hoop
       objectReference: {fileID: 0}
+    - target: {fileID: 2322385173394535741, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.44
+      value: -0.93
       objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.57
+      value: -0.87
       objectReference: {fileID: 0}
     - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
       propertyPath: m_LocalPosition.z
@@ -549,11 +553,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.08
+      value: -1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.59
+      value: 1.76
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -623,15 +627,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
   hoop: {fileID: 49125228}
-  hoopAimOffset: 0
   powerMultiplier: 20
   maxPower: 170
   minDrag: 0.2
   pressRadius: 1.5
   trajectoryPoints: 100
+  maxTrajectoryBounces: 3
+  trajectoryBounciness: 0.55
   trajectoryCollisionMask:
     serializedVersion: 2
     m_Bits: 64
+  hoopVerticalSpacing: 2.8
+  hoopHorizontalOffset: 1.2
+  firstHoopY: -1.5
+  hoopAimOffset: 0
+  dropHeight: 3.5
+  captureTimeout: 1.6
+  cameraLerp: 6
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0
