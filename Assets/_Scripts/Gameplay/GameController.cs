@@ -120,6 +120,7 @@ namespace DunkShot
     private void StartRun()
     {
       StopAllCoroutines();
+      ball.transform.SetParent(null, true);
 
       for (int i = 0; i < _hoops.Count; i++)
       {
@@ -178,10 +179,20 @@ namespace DunkShot
       return hc;
     }
 
+    private void AttachBallToCurrent()
+    {
+      if (_currentIndex < 0 || _currentIndex >= _hoops.Count || _hoops[_currentIndex] == null)
+        return;
+
+      ball.transform.SetParent(_hoops[_currentIndex].transform, true);
+    }
+
     private void BeginDrop()
     {
       HoopController current = _hoops[_currentIndex];
       Vector2 mouth = current.MouthWorld;
+
+      AttachBallToCurrent();
 
       ball.SetKinematic(true);
       ball.Stop();
@@ -195,7 +206,10 @@ namespace DunkShot
 
     private void CaptureBall()
     {
+      ResetCurrentHoopRotation();
+
       HoopController current = _hoops[_currentIndex];
+      AttachBallToCurrent();
       ball.SetKinematic(true);
       ball.Stop();
       ball.MoveTo(current.RestPoint);
@@ -205,7 +219,7 @@ namespace DunkShot
     {
       HoopController current = _hoops[_currentIndex];
       if (current != null)
-        current.transform.rotation = Quaternion.identity;
+        current.ResetAim();
     }
 
     private void ApplyCamera(float y)
@@ -290,6 +304,7 @@ namespace DunkShot
 
       if (_settleTimer >= 0.25f)
       {
+        ResetCurrentHoopRotation();
         ball.Stop();
         ball.SetKinematic(true);
         GameManager.Instance.SetState(GameState.Aiming);
@@ -330,14 +345,17 @@ namespace DunkShot
       int scoredIndex = _currentIndex + 1;
       HoopController oldCurrent = _hoops[_currentIndex];
 
+      _currentIndex = scoredIndex;
+      HoopController newCurrent = _hoops[_currentIndex];
+
+      ball.transform.SetParent(newCurrent.transform, true);
+      newCurrent.SetTarget(false);
+
       if (oldCurrent != null)
       {
         oldCurrent.GrayOut();
         oldCurrent.Despawn();
       }
-
-      _currentIndex = scoredIndex;
-      _hoops[_currentIndex].SetTarget(false);
 
       CreateHoop(_currentIndex + 1, true, true);
 
@@ -409,10 +427,9 @@ namespace DunkShot
       Vector2 drag = _pointerWorld - _pressWorldPos;
       float dragDist = drag.magnitude;
 
-      ResetCurrentHoopRotation();
-
       if (dragDist < minDrag)
       {
+        ResetCurrentHoopRotation();
         ball.SetKinematic(false);
         return;
       }
@@ -444,8 +461,7 @@ namespace DunkShot
       if (current != null)
       {
         float aimAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f + hoopAimOffset;
-        float delta = Mathf.DeltaAngle(current.transform.eulerAngles.z, aimAngle);
-        current.transform.RotateAround(_aimPivot, Vector3.forward, delta);
+        current.AimAt(aimAngle, _aimPivot);
       }
 
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);

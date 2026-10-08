@@ -153,11 +153,6 @@ Transform:
   - {fileID: 1411228409}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &49125228 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-  m_PrefabInstance: {fileID: 311849006}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &190469386 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
@@ -174,67 +169,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aea10f8ae1528403aa1214e64808af6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.Ball
---- !u!1001 &311849006
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1166863958}
-    m_Modifications:
-    - target: {fileID: 2322385173394535741, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_Name
-      value: Hoop
-      objectReference: {fileID: 0}
-    - target: {fileID: 2322385173394535741, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.93
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.87
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,7 +487,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.5
+      value: -1.3
       objectReference: {fileID: 0}
     - target: {fileID: 5574813708578120207, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -626,7 +560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
-  hoop: {fileID: 49125228}
+  hoop: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
   powerMultiplier: 20
   maxPower: 170
   minDrag: 0.2
@@ -637,7 +571,7 @@ MonoBehaviour:
   trajectoryCollisionMask:
     serializedVersion: 2
     m_Bits: 64
-  hoopVerticalSpacing: 2.8
+  hoopVerticalSpacing: 2
   hoopHorizontalOffset: 1.2
   firstHoopY: -1.5
   hoopAimOffset: 0
@@ -657,7 +591,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 49125228}
   - {fileID: 190469386}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

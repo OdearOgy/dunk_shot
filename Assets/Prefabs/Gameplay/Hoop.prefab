@@ -414,7 +414,7 @@ MonoBehaviour:
   currentRimColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   targetRimColor: {r: 1, g: 1, b: 1, a: 1}
   grayedColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
-  restOffset: -0.2
+  restHeight: 0.2
   despawnDuration: 0.3
   spawnPopDuration: 0.2
 --- !u!1 &2322385173394535741
@@ -432,7 +432,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8438779419516909762
 Transform:
   m_ObjectHideFlags: 0
@@ -460,7 +460,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4367757186853224593}
-  - component: {fileID: 3402048320768293716}
+  - component: {fileID: 6694273036213275148}
   m_Layer: 0
   m_Name: scoreZone
   m_TagString: Untagged
@@ -483,7 +483,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8438779419516909762}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!60 &3402048320768293716
+--- !u!60 &6694273036213275148
 PolygonCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -529,13 +529,15 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 0.531283, y: -0.5460007}
-      - {x: 0.2390794, y: -0.84702575}
-      - {x: 0.021359593, y: -0.8960647}
-      - {x: -0.21019185, y: -0.87095577}
-      - {x: -0.39164823, y: -0.7803382}
-      - {x: -0.5818702, y: -0.6080198}
-      - {x: -0.81647265, y: -0.33665144}
+    - - {x: 0.53650296, y: -0.6086277}
+      - {x: 0.27385473, y: -0.85898495}
+      - {x: 0.049741, y: -0.984288}
+      - {x: -0.13555238, y: -0.9654738}
+      - {x: -0.31437495, y: -0.8576378}
+      - {x: -0.5387091, y: -0.6981453}
+      - {x: -0.68651444, y: -0.5031223}
+      - {x: -0.80585206, y: -0.37303412}
+      - {x: -0.6861188, y: -0.6216551}
       - {x: -0.67257434, y: -0.5720169}
       - {x: -0.5994943, y: -0.6913519}
       - {x: -0.4445584, y: -0.84767604}
@@ -544,6 +546,8 @@ PolygonCollider2D:
       - {x: 0.15970598, y: -0.99270785}
       - {x: 0.35298774, y: -0.84787416}
       - {x: 0.55265814, y: -0.6395799}
-      - {x: 0.7691132, y: -0.29393762}
-      - {x: 0.6495833, y: -0.3894512}
+      - {x: 0.77555263, y: -0.32261655}
+      - {x: 0.7612957, y: -0.3059394}
+      - {x: 0.7397876, y: -0.3207135}
+      - {x: 0.6650536, y: -0.4279095}
   m_UseDelaunayMesh: 1

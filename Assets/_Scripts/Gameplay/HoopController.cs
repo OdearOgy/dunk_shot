@@ -11,7 +11,7 @@ namespace DunkShot
     [SerializeField] private Color grayedColor = new Color(0.4f, 0.4f, 0.4f, 1f);
 
     [Header("Layout")]
-    [SerializeField] private float restHeight = 0.2f;
+    [SerializeField] private float restHeight = 0.4f;
     [SerializeField] private float despawnDuration = 0.3f;
     [SerializeField] private float spawnPopDuration = 0.2f;
 
@@ -21,6 +21,8 @@ namespace DunkShot
     private SpriteRenderer[] _renderers;
     private GameObject _scoreZone;
     private GameController _game;
+    private Vector3 _restPosition;
+    private Quaternion _restRotation;
 
     public int Index { get; private set; }
     public bool IsTarget { get; private set; }
@@ -97,6 +99,24 @@ namespace DunkShot
       Scored = false;
       Cache();
       ApplyVisual();
+
+      _restPosition = transform.position;
+      _restRotation = transform.rotation;
+    }
+
+    public void AimAt(float aimAngle, Vector2 pivot)
+    {
+      transform.position = _restPosition;
+      transform.rotation = _restRotation;
+
+      float delta = Mathf.DeltaAngle(transform.eulerAngles.z, aimAngle);
+      transform.RotateAround(pivot, Vector3.forward, delta);
+    }
+
+    public void ResetAim()
+    {
+      transform.position = _restPosition;
+      transform.rotation = _restRotation;
     }
 
     public void SetTarget(bool isTarget)
@@ -133,8 +153,8 @@ namespace DunkShot
     {
       get
       {
-        float bottom = _netCollider != null ? _netCollider.bounds.min.y : MouthWorld.y - 0.45f;
-        return new Vector2(MouthWorld.x, bottom + restHeight);
+        float top = _netCollider != null ? _netCollider.bounds.max.y : MouthWorld.y;
+        return new Vector2(MouthWorld.x, top - restHeight);
       }
     }
 
