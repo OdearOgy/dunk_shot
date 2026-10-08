@@ -1,73 +1,67 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace DunkShot
 {
-  public class GameController : MonoBehaviour, GameInputActions.IGameplayActions
+  public class GameController : MonoBehaviour
   {
     public static GameController Instance { get; private set; }
 
     [SerializeField] private BallController ball;
     [SerializeField] private Transform hoop;
+    [SerializeField] private Transform hoopPivot;
+    [SerializeField] private float hoopAimOffset = 0f;
     [SerializeField] private float powerMultiplier = 12f;
     [SerializeField] private float maxPower = 30f;
     [SerializeField] private float minDrag = 0.1f;
-    [SerializeField] private int trajectoryPoints = 30;
-    [SerializeField] private float trajectoryStep = 0.03f;
+    [SerializeField] private float pressRadius = 1.5f;
+    [SerializeField] private int trajectoryPoints = 100;
+    [SerializeField] private int maxTrajectoryBounces = 3;
+    [SerializeField] private float trajectoryBounciness = 0.55f;
     [SerializeField] private LayerMask trajectoryCollisionMask;
-    [SerializeField] private int maxTrajectoryBounces = 5;
 
-    private GameInputActions _input;
     private Camera _cam;
     private bool _aiming;
     private Vector2 _pressWorldPos;
     private Vector2 _pointerWorld;
-    private Vector3 _hoopRestPos;
     private Quaternion _hoopRestRot;
+    private Vector3 _hoopPivotWorld;
     private float _ballRadius;
     private float _bounciness;
-    private Collider2D _leftWall;
-    private Collider2D _rightWall;
-    private Collider2D _floor;
 
     private void Awake()
     {
       Instance = this;
       _cam = Camera.main;
+
+      if (InputManager.Instance != null)
+      {
+        InputManager.Instance.OnPress += HandlePress;
+        InputManager.Instance.OnDrag += HandleDrag;
+        InputManager.Instance.OnRelease += HandleRelease;
+      }
     }
 
-    private void OnEnable()
+    private void OnDestroy()
     {
-      _input = new GameInputActions();
-      _input.Gameplay.AddCallbacks(this);
-      _input.Gameplay.Enable();
-    }
-
-    private void OnDisable()
-    {
-      _input?.Gameplay.RemoveCallbacks(this);
-      _input?.Gameplay.Disable();
+      if (InputManager.Instance != null)
+      {
+        InputManager.Instance.OnPress -= HandlePress;
+        InputManager.Instance.OnDrag -= HandleDrag;
+        InputManager.Instance.OnRelease -= HandleRelease;
+      }
     }
 
     private void Start()
     {
-      _hoopRestPos = hoop.position;
       _hoopRestRot = hoop.rotation;
+      _hoopPivotWorld = hoopPivot != null ? hoopPivot.position : GetHoopTopCenter();
+      ball.transform.SetParent(hoop, true);
 
       CircleCollider2D ballCol = ball.GetComponent<CircleCollider2D>();
       _ballRadius = ballCol.radius * Mathf.Max(ball.transform.lossyScale.x, ball.transform.lossyScale.y);
-      _bounciness = ball.Rb.sharedMaterial != null ? ball.Rb.sharedMaterial.bounciness : 0.45f;
-      _leftWall = FindBoundary("BOUNDARIES_LEFT");
-      _rightWall = FindBoundary("BOUNDARIES_RIGHT");
-      _floor = FindBoundary("BOUNDARIES_FLOOR");
+      _bounciness = ball.Rb.sharedMaterial != null ? ball.Rb.sharedMaterial.bounciness : trajectoryBounciness;
 
       GameManager.Instance.SetState(GameState.IntroDrop);
-    }
-
-    private static Collider2D FindBoundary(string tag)
-    {
-      GameObject go = GameObject.FindGameObjectWithTag(tag);
-      return go != null ? go.GetComponent<Collider2D>() : null;
     }
 
     private void Update()
@@ -92,49 +86,49 @@ namespace DunkShot
       }
     }
 
-    public void OnAim(InputAction.CallbackContext ctx)
+    private void HandlePress(Vector2 screenPos)
     {
-      if (!ctx.performed) return;
-      _pointerWorld = _cam.ScreenToWorldPoint(ctx.ReadValue<Vector2>());
+      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Aiming) return;
+
+      _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
+      _pressWorldPos = _pointerWorld;
+
+      if (Vector2.Distance(_pointerWorld, ball.transform.position) > pressRadius) return;
+
+      _aiming = true;
+      ball.SetKinematic(true);
+      ball.Stop();
     }
 
-    public void OnAimRelease(InputAction.CallbackContext ctx)
+    private void HandleDrag(Vector2 screenPos)
     {
-      if (ctx.started)
+      if (!_aiming) return;
+      _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
+    }
+
+    private void HandleRelease(Vector2 screenPos)
+    {
+      if (!_aiming) return;
+      _aiming = false;
+      ball.HideTrajectory();
+
+      _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
+
+      Vector2 drag = _pointerWorld - _pressWorldPos;
+      float dragDist = drag.magnitude;
+
+      if (dragDist < minDrag)
       {
-        if (GameManager.Instance.State != GameState.Aiming) return;
-
-        Vector2 screenPos = _input.Gameplay.Aim.ReadValue<Vector2>();
-        _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
-        _pressWorldPos = _pointerWorld;
-
-        if (Vector2.Distance(_pointerWorld, ball.transform.position) > 1.5f) return;
-
-        _aiming = true;
-        ball.SetKinematic(true);
-        ball.Stop();
-      }
-      else if (ctx.canceled && _aiming)
-      {
-        _aiming = false;
-        ball.HideTrajectory();
-
-        Vector2 drag = _pointerWorld - _pressWorldPos;
-        float dragDist = drag.magnitude;
-
-        if (dragDist < minDrag)
-        {
-          ball.SetKinematic(false);
-          return;
-        }
-
-        Vector2 launchDir = -drag / dragDist;
-        float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
-
-        GameManager.Instance.SetState(GameState.Shooting);
         ball.SetKinematic(false);
-        ball.Launch(launchDir * power);
+        return;
       }
+
+      Vector2 launchDir = -drag / dragDist;
+      float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
+
+      GameManager.Instance.SetState(GameState.Shooting);
+      ball.SetKinematic(false);
+      ball.Launch(launchDir * power);
     }
 
     private void UpdateAiming()
@@ -144,84 +138,109 @@ namespace DunkShot
 
       if (dragDist < minDrag)
       {
-        ResetHoop();
         ball.HideTrajectory();
         return;
       }
 
       Vector2 launchDir = -drag / dragDist;
 
-      float targetAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f;
-      float delta = Mathf.DeltaAngle(hoop.eulerAngles.z, targetAngle);
-      hoop.RotateAround(ball.transform.position, Vector3.forward, delta);
+      float aimAngle = Mathf.Atan2(launchDir.y, launchDir.x) * Mathf.Rad2Deg - 90f + hoopAimOffset;
+      float targetZ = _hoopRestRot.eulerAngles.z + aimAngle;
+      float hoopDelta = Mathf.DeltaAngle(hoop.eulerAngles.z, targetZ);
+      hoop.RotateAround(_hoopPivotWorld, Vector3.forward, hoopDelta);
 
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
       Vector2 vel = launchDir * power;
       Vector2 gravity = Physics2D.gravity * ball.Rb.gravityScale;
-      Vector2 pos = ball.transform.position;
+      float damping = ball.Rb.linearDamping;
+      float step = Time.fixedDeltaTime;
 
+      Vector2 pos = ball.Rb.position;
       Vector3[] pts = new Vector3[trajectoryPoints];
-      pts[0] = ball.transform.position;
-      int pointCount = 1;
+      pts[0] = new Vector3(pos.x, pos.y, 0f);
+      int count = 1;
+      int bounces = 0;
 
-      int bounceCount = 0;
+      bool rising = launchDir.y > 0f;
+
       for (int i = 1; i < trajectoryPoints; i++)
       {
-        Vector2 stepVel = vel * trajectoryStep;
-        Vector2 nextPos = pos + stepVel;
+        Vector2 nextVel = vel + gravity * step;
+        if (damping > 0f)
+          nextVel *= 1f / (1f + damping * step);
+
+        Vector2 delta = nextVel * step;
 
         RaycastHit2D hit = Physics2D.CircleCast(
           pos,
           _ballRadius,
-          stepVel.normalized,
-          stepVel.magnitude,
+          delta.normalized,
+          delta.magnitude,
           trajectoryCollisionMask);
 
-        bool validHit = hit.collider != null
-                     && hit.collider.gameObject != ball.gameObject
-                     && hit.fraction > 0.001f
-                     && hit.fraction <= 1f;
+        bool blocked = hit.collider != null
+                    && hit.collider.gameObject != ball.gameObject
+                    && hit.fraction > 0.001f
+                    && hit.fraction <= 1f
+                    && Vector2.Dot(nextVel, hit.normal) < 0f;
 
-        Vector2 normal = validHit ? hit.normal : Vector2.zero;
-        if (validHit && Vector2.Dot(stepVel, normal) > 0f)
-          normal = -normal;
-
-        float vn = validHit ? Vector2.Dot(vel, normal) : 0f;
-        bool approaching = validHit && vn < 0f;
-
-        if (approaching)
+        if (blocked)
         {
           Vector2 hitPoint = hit.centroid;
-          pts[pointCount++] = hitPoint;
+          pts[count++] = new Vector3(hitPoint.x, hitPoint.y, 0f);
 
-          if (bounceCount >= maxTrajectoryBounces)
+          if (bounces >= maxTrajectoryBounces)
             break;
 
-          Vector2 vNormal = vn * normal;
-          Vector2 vTangent = vel - vNormal;
+          Vector2 vNormal = Vector2.Dot(nextVel, hit.normal) * hit.normal;
+          Vector2 vTangent = nextVel - vNormal;
           vel = vTangent - vNormal * _bounciness;
-
-          pos = hitPoint + normal * 0.01f;
-          bounceCount++;
+          pos = hitPoint + hit.normal * 0.01f;
+          bounces++;
         }
         else
         {
-          pos = nextPos;
-          pts[pointCount++] = pos;
+          pos += delta;
+          pts[count++] = new Vector3(pos.x, pos.y, 0f);
+          vel = nextVel;
         }
 
-        vel += gravity * trajectoryStep;
+        if (rising && vel.y <= 0f)
+          break;
 
-        if (vel.magnitude < 0.3f && pos.y <= ball.transform.position.y)
+        if (bounces > 0 && vel.magnitude < 0.5f)
           break;
       }
 
-      ball.ShowTrajectory(pts, pointCount);
+      ball.ShowTrajectory(pts, count);
     }
 
-    private void ResetHoop()
+    private Vector3 GetHoopTopCenter()
     {
-      hoop.SetPositionAndRotation(_hoopRestPos, _hoopRestRot);
+      Renderer[] renderers = hoop.GetComponentsInChildren<Renderer>();
+      bool has = false;
+      Bounds bounds = default;
+      for (int i = 0; i < renderers.Length; i++)
+      {
+        Transform t = renderers[i].transform;
+        if (t == ball.transform || t.IsChildOf(ball.transform))
+          continue;
+
+        if (!has)
+        {
+          bounds = renderers[i].bounds;
+          has = true;
+        }
+        else
+        {
+          bounds.Encapsulate(renderers[i].bounds);
+        }
+      }
+
+      if (!has)
+        return hoop.position;
+
+      return new Vector3(bounds.center.x, bounds.max.y, hoop.position.z);
     }
 
     public void OnBallScored()
