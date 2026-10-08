@@ -525,6 +525,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7196877982247827567, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
+      propertyPath: dotSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196877982247827567, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
+      propertyPath: dotSpacing
+      value: 0.35
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -561,13 +569,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
   hoop: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-  powerMultiplier: 20
-  maxPower: 170
-  minDrag: 0.2
+  powerMultiplier: 12
+  maxPower: 40
+  minDrag: 0.1
   pressRadius: 1.5
-  trajectoryPoints: 100
+  trajectoryPoints: 50
   maxTrajectoryBounces: 3
-  trajectoryBounciness: 0.55
+  trajectoryBounciness: 5
   trajectoryCollisionMask:
     serializedVersion: 2
     m_Bits: 64

@@ -11,7 +11,7 @@ namespace DunkShot
     [SerializeField] private Color grayedColor = new Color(0.4f, 0.4f, 0.4f, 1f);
 
     [Header("Layout")]
-    [SerializeField] private float restHeight = 0.4f;
+    [SerializeField] private float restHeight = 0.2f;
     [SerializeField] private float despawnDuration = 0.3f;
     [SerializeField] private float spawnPopDuration = 0.2f;
 

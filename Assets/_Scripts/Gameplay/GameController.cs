@@ -188,6 +188,8 @@ namespace DunkShot
 
     private void BeginDrop()
     {
+      ResetCurrentHoopRotation();
+
       HoopController current = _hoops[_currentIndex];
       Vector2 mouth = current.MouthWorld;
 

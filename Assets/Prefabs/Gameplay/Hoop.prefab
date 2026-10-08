@@ -345,7 +345,7 @@ PolygonCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.03}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -460,7 +460,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4367757186853224593}
-  - component: {fileID: 6694273036213275148}
+  - component: {fileID: 2019866986514103416}
   m_Layer: 0
   m_Name: scoreZone
   m_TagString: Untagged
@@ -483,7 +483,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8438779419516909762}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!60 &6694273036213275148
+--- !u!60 &2019866986514103416
 PolygonCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -517,7 +517,7 @@ PolygonCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.03}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -529,25 +529,16 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 0.53650296, y: -0.6086277}
+    - - {x: 0.3005751, y: -0.8128851}
       - {x: 0.27385473, y: -0.85898495}
       - {x: 0.049741, y: -0.984288}
       - {x: -0.13555238, y: -0.9654738}
       - {x: -0.31437495, y: -0.8576378}
-      - {x: -0.5387091, y: -0.6981453}
-      - {x: -0.68651444, y: -0.5031223}
-      - {x: -0.80585206, y: -0.37303412}
-      - {x: -0.6861188, y: -0.6216551}
-      - {x: -0.67257434, y: -0.5720169}
-      - {x: -0.5994943, y: -0.6913519}
-      - {x: -0.4445584, y: -0.84767604}
+      - {x: -0.48275197, y: -0.75650454}
+      - {x: -0.5373664, y: -0.7709936}
       - {x: -0.19460642, y: -0.9972804}
       - {x: 0.024891954, y: -1.0277338}
       - {x: 0.15970598, y: -0.99270785}
       - {x: 0.35298774, y: -0.84787416}
-      - {x: 0.55265814, y: -0.6395799}
-      - {x: 0.77555263, y: -0.32261655}
-      - {x: 0.7612957, y: -0.3059394}
-      - {x: 0.7397876, y: -0.3207135}
-      - {x: 0.6650536, y: -0.4279095}
+      - {x: 0.43620667, y: -0.79520464}
   m_UseDelaunayMesh: 1
