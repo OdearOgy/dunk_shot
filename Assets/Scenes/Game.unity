@@ -565,12 +565,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
   hoop: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-  powerMultiplier: 12
-  maxPower: 40
+  powerMultiplier: 11
+  maxPower: 50
   minDrag: 0.1
-  maxDrag: 1.8
+  maxDrag: 2
   pressRadius: 1.5
-  trajectoryPoints: 10
+  trajectoryPoints: 15
+  trajectoryDotSpacingPerDrag: 0.5
+  maxTrajectoryDotSpacing: 0.4
   maxTrajectoryBounces: 3
   trajectoryBounciness: 5
   trajectoryCollisionMask:

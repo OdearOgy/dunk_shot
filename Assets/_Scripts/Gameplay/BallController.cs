@@ -72,37 +72,41 @@ namespace DunkShot
 
     public void ShowTrajectory(Vector3[] points, int count, float spacing)
     {
-      int used = 0;
-
-      if (count > 0 && trajectoryDotCount > 0)
+      if (count <= 0 || trajectoryDotCount <= 0)
       {
-        PlaceDot(ref used, points[0]);
-
-        float gap = Mathf.Max(0.01f, spacing);
-        float nextDotDistance = gap;
-        float travelled = 0f;
-
-        for (int i = 1; i < count && used < trajectoryDotCount; i++)
-        {
-          Vector2 a = points[i - 1];
-          Vector2 b = points[i];
-          float segLen = Vector2.Distance(a, b);
-          if (segLen <= 0.0001f)
-            continue;
-
-          Vector2 dir = (b - a) / segLen;
-          while (nextDotDistance <= travelled + segLen && used < trajectoryDotCount)
-          {
-            PlaceDot(ref used, a + dir * (nextDotDistance - travelled));
-            nextDotDistance += gap;
-          }
-
-          travelled += segLen;
-        }
+        HideTrajectory();
+        return;
       }
+
+      int used = 0;
+      float gap = Mathf.Max(0.01f, spacing);
+
+      for (int i = 0; i < trajectoryDotCount; i++)
+        PlaceDot(ref used, SamplePath(points, count, i * gap));
 
       for (int i = used; i < _dots.Count; i++)
         _dots[i].enabled = false;
+    }
+
+    private Vector2 SamplePath(Vector3[] points, int count, float distance)
+    {
+      float travelled = 0f;
+
+      for (int i = 1; i < count; i++)
+      {
+        Vector2 a = points[i - 1];
+        Vector2 b = points[i];
+        float segLen = Vector2.Distance(a, b);
+        if (segLen <= 0.0001f)
+          continue;
+
+        if (travelled + segLen >= distance)
+          return a + (b - a) / segLen * (distance - travelled);
+
+        travelled += segLen;
+      }
+
+      return points[count - 1];
     }
 
     public void HideTrajectory()
