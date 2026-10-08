@@ -53,7 +53,10 @@ namespace DunkShot
 
     public void MoveTo(Vector2 pos)
     {
+      rb.interpolation = RigidbodyInterpolation2D.None;
       rb.position = pos;
+      transform.position = pos;
+      Physics2D.SyncTransforms();
     }
 
     public bool IsSettled()

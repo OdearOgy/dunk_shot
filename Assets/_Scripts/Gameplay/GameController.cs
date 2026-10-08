@@ -13,6 +13,7 @@ namespace DunkShot
     [SerializeField] private float powerMultiplier = 20f;
     [SerializeField] private float maxPower = 170f;
     [SerializeField] private float minDrag = 0.2f;
+    [SerializeField] private float maxDrag = 2.5f;
     [SerializeField] private float pressRadius = 1.5f;
     [SerializeField] private int trajectoryPoints = 100;
     [SerializeField] private int maxTrajectoryBounces = 3;
@@ -420,16 +421,17 @@ namespace DunkShot
       _pointerWorld = _cam.ScreenToWorldPoint(screenPos);
 
       Vector2 drag = _pointerWorld - _pressWorldPos;
-      float dragDist = drag.magnitude;
+      float rawDrag = drag.magnitude;
 
-      if (dragDist < minDrag)
+      if (rawDrag < minDrag)
       {
         ResetCurrentHoopRotation();
         ball.SetKinematic(false);
         return;
       }
 
-      Vector2 launchDir = -drag / dragDist;
+      Vector2 launchDir = -drag / rawDrag;
+      float dragDist = Mathf.Min(rawDrag, maxDrag);
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
 
       _shotTimer = 0f;
@@ -441,15 +443,16 @@ namespace DunkShot
     private void UpdateAiming()
     {
       Vector2 drag = _pointerWorld - _pressWorldPos;
-      float dragDist = drag.magnitude;
+      float rawDrag = drag.magnitude;
 
-      if (dragDist < minDrag)
+      if (rawDrag < minDrag)
       {
         ball.HideTrajectory();
         return;
       }
 
-      Vector2 launchDir = -drag / dragDist;
+      Vector2 launchDir = -drag / rawDrag;
+      float dragDist = Mathf.Min(rawDrag, maxDrag);
 
       HoopController current = _hoops[_currentIndex];
       if (current != null)
