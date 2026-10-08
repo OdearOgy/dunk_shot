@@ -16,6 +16,8 @@ namespace DunkShot
     [SerializeField] private float maxDrag = 2.5f;
     [SerializeField] private float pressRadius = 1.5f;
     [SerializeField] private int trajectoryPoints = 100;
+    [SerializeField] private float trajectoryDotSpacingPerDrag = 0.2f;
+    [SerializeField] private float maxTrajectoryDotSpacing = 0.8f;
     [SerializeField] private int maxTrajectoryBounces = 3;
     [SerializeField] private float trajectoryBounciness = 0.55f;
     [SerializeField] private LayerMask trajectoryCollisionMask;
@@ -523,7 +525,16 @@ namespace DunkShot
           break;
       }
 
-      ball.ShowTrajectory(pts, count);
+      float pathLength = 0f;
+      for (int i = 1; i < count; i++)
+        pathLength += Vector2.Distance(pts[i - 1], pts[i]);
+
+      int dotCount = Mathf.Max(2, ball.TrajectoryDotCount);
+      float spacing = Mathf.Min(dragDist * trajectoryDotSpacingPerDrag, maxTrajectoryDotSpacing);
+      spacing = Mathf.Min(spacing, pathLength / (dotCount - 1));
+      spacing = Mathf.Max(spacing, 0.02f);
+
+      ball.ShowTrajectory(pts, count, spacing);
     }
   }
 }

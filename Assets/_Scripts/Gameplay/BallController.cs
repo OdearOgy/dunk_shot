@@ -7,7 +7,7 @@ namespace DunkShot
   {
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private Sprite trajectoryDot;
-    [SerializeField] private float dotSpacing = 0.3f;
+    [SerializeField] private int trajectoryDotCount = 10;
     [SerializeField] private float dotSize = 0.11f;
     [SerializeField] private Color dotColor = Color.white;
     [SerializeField] private int dotSortingOrder = 0;
@@ -65,19 +65,24 @@ namespace DunkShot
           && Mathf.Abs(rb.angularVelocity) < 0.15f;
     }
 
-    public void ShowTrajectory(Vector3[] points, int count)
+    public int TrajectoryDotCount
+    {
+      get { return trajectoryDotCount; }
+    }
+
+    public void ShowTrajectory(Vector3[] points, int count, float spacing)
     {
       int used = 0;
 
-      if (count > 0)
+      if (count > 0 && trajectoryDotCount > 0)
       {
         PlaceDot(ref used, points[0]);
 
-        float spacing = Mathf.Max(0.01f, dotSpacing);
-        float nextDotDistance = spacing;
+        float gap = Mathf.Max(0.01f, spacing);
+        float nextDotDistance = gap;
         float travelled = 0f;
 
-        for (int i = 1; i < count; i++)
+        for (int i = 1; i < count && used < trajectoryDotCount; i++)
         {
           Vector2 a = points[i - 1];
           Vector2 b = points[i];
@@ -86,10 +91,10 @@ namespace DunkShot
             continue;
 
           Vector2 dir = (b - a) / segLen;
-          while (nextDotDistance <= travelled + segLen)
+          while (nextDotDistance <= travelled + segLen && used < trajectoryDotCount)
           {
             PlaceDot(ref used, a + dir * (nextDotDistance - travelled));
-            nextDotDistance += spacing;
+            nextDotDistance += gap;
           }
 
           travelled += segLen;
