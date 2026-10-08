@@ -52,7 +52,6 @@ namespace DunkShot
     private int _score;
     private float _shotTimer;
     private float _dropTimer;
-    private float _settleTimer;
 
     private float _camBaseY;
     private float _worldBaseY;
@@ -297,12 +296,7 @@ namespace DunkShot
         return;
       }
 
-      if (ball.IsSettled())
-        _settleTimer += Time.deltaTime;
-      else
-        _settleTimer = 0f;
-
-      if (_settleTimer >= 0.25f)
+      if (ball.IsSettled() && ball.Rb.position.y <= _hoops[_currentIndex].MouthWorld.y)
       {
         ResetCurrentHoopRotation();
         ball.Stop();
@@ -400,7 +394,6 @@ namespace DunkShot
         return;
 
       _aiming = true;
-      _settleTimer = 0f;
       _aimPivot = _hoops[_currentIndex].MouthWorld;
       ball.SetKinematic(true);
       ball.Stop();
@@ -438,7 +431,6 @@ namespace DunkShot
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
 
       _shotTimer = 0f;
-      _settleTimer = 0f;
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
       ball.Launch(launchDir * power);
