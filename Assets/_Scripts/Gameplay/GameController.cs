@@ -27,7 +27,6 @@ namespace DunkShot
     [SerializeField] private float hoopAimOffset = 0f;
 
     [Header("Ball drop")]
-    [SerializeField] private float dropHeight = 3.5f;
     [SerializeField] private float captureTimeout = 1.6f;
 
     [Header("Camera")]
@@ -58,6 +57,7 @@ namespace DunkShot
     private float _worldBaseY;
     private float _cameraY;
     private float _targetCameraY;
+    private Vector3 _ballSpawnPos;
 
     private void Awake()
     {
@@ -97,6 +97,8 @@ namespace DunkShot
 
       if (_cam != null)
         _camBaseY = _cam.transform.position.y;
+
+      _ballSpawnPos = ball.transform.position;
 
       CircleCollider2D ballCol = ball.GetComponent<CircleCollider2D>();
       _ballRadius = ballCol.radius * Mathf.Max(ball.transform.lossyScale.x, ball.transform.lossyScale.y);
@@ -191,15 +193,12 @@ namespace DunkShot
     {
       ResetCurrentHoopRotation();
 
-      HoopController current = _hoops[_currentIndex];
-      Vector2 mouth = current.MouthWorld;
-
       AttachBallToCurrent();
 
       ball.SetKinematic(true);
       ball.Stop();
       ball.HideTrajectory();
-      ball.MoveTo(new Vector2(mouth.x, mouth.y + dropHeight));
+      ball.MoveTo(_ballSpawnPos);
       ball.SetKinematic(false);
 
       _dropTimer = 0f;

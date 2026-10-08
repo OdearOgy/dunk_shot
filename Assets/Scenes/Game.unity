@@ -564,8 +564,9 @@ MonoBehaviour:
   powerMultiplier: 12
   maxPower: 40
   minDrag: 0.1
+  maxDrag: 1.8
   pressRadius: 1.5
-  trajectoryPoints: 50
+  trajectoryPoints: 10
   maxTrajectoryBounces: 3
   trajectoryBounciness: 5
   trajectoryCollisionMask:
@@ -575,7 +576,6 @@ MonoBehaviour:
   hoopHorizontalOffset: 1.2
   firstHoopY: -1.5
   hoopAimOffset: 0
-  dropHeight: 3.5
   captureTimeout: 1.6
   cameraLerp: 6
 --- !u!4 &1166863958
