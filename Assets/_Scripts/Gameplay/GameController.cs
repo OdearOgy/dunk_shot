@@ -132,6 +132,7 @@ namespace DunkShot
       if (_hud == null)
         _hud = gameObject.AddComponent<HudController>();
 
+      _scores.Load();
       StartRun();
     }
 

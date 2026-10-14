@@ -28,7 +28,7 @@ namespace DunkShot
     public int PerfectStreak { get; private set; }
     public bool NewBest { get; private set; }
 
-    public ScoreSystem()
+    public void Load()
     {
       Best = PlayerPrefs.GetInt(BestScoreKey, 0);
     }
