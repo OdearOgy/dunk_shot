@@ -31,8 +31,16 @@ namespace DunkShot
     [Header("Ball drop")]
     [SerializeField] private float captureTimeout = 1.6f;
 
+    [Header("Ball speed")]
+    [Tooltip("Air-time multiplier. 1 = unchanged. Higher values make the ball float longer without changing its reach.")]
+    [SerializeField] private float airTimeScale = 1.4f;
+
     [Header("Camera")]
     [SerializeField] private float cameraLerp = 6f;
+    [Tooltip("Hoop index from which the camera starts following the ball.")]
+    [SerializeField] private int cameraFollowStartIndex = 3;
+    [Tooltip("Smoothing used while following the ball. Lower = more delay.")]
+    [SerializeField] private float cameraFollowLerp = 4f;
 
     private Camera _cam;
     private Transform _boundaries;
@@ -59,7 +67,10 @@ namespace DunkShot
     private float _worldBaseY;
     private float _cameraY;
     private float _targetCameraY;
+    private float _baseTargetCameraY;
     private Vector3 _ballSpawnPos;
+    private float _speedScale = 1f;
+    private bool _followingBall;
 
     private void Awake()
     {
@@ -106,6 +117,8 @@ namespace DunkShot
       _ballRadius = ballCol.radius * Mathf.Max(ball.transform.lossyScale.x, ball.transform.lossyScale.y);
       _bounciness = ball.Rb.sharedMaterial != null ? ball.Rb.sharedMaterial.bounciness : trajectoryBounciness;
 
+      ApplyAirTimeScale();
+
       _template = Instantiate(hoop.gameObject).transform;
       _template.name = "HoopTemplate";
       _template.gameObject.SetActive(false);
@@ -119,6 +132,13 @@ namespace DunkShot
         _hud = gameObject.AddComponent<HudController>();
 
       StartRun();
+    }
+
+    private void ApplyAirTimeScale()
+    {
+      float scale = Mathf.Max(0.01f, airTimeScale);
+      _speedScale = 1f / scale;
+      ball.Rb.gravityScale = ball.Rb.gravityScale / (scale * scale);
     }
 
     private void StartRun()
@@ -144,7 +164,8 @@ namespace DunkShot
       CreateHoop(0, false, false);
       CreateHoop(1, true, true);
 
-      _targetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
+      _baseTargetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
+      _targetCameraY = _baseTargetCameraY;
       _cameraY = _targetCameraY;
       ApplyCamera(_cameraY);
 
@@ -242,10 +263,34 @@ namespace DunkShot
 
     private void LateUpdate()
     {
+      UpdateCameraTarget();
+
+      float lerp = _followingBall ? cameraFollowLerp : cameraLerp;
+
       if (Mathf.Abs(_cameraY - _targetCameraY) > 0.001f)
       {
-        _cameraY = Mathf.Lerp(_cameraY, _targetCameraY, 1f - Mathf.Exp(-cameraLerp * Time.deltaTime));
+        _cameraY = Mathf.Lerp(_cameraY, _targetCameraY, 1f - Mathf.Exp(-lerp * Time.deltaTime));
         ApplyCamera(_cameraY);
+      }
+    }
+
+    private void UpdateCameraTarget()
+    {
+      GameState state = GameManager.Instance != null ? GameManager.Instance.State : GameState.Aiming;
+      bool ballInMotion = state == GameState.Shooting
+                       || state == GameState.Scoring
+                       || state == GameState.IntroDrop;
+
+      _followingBall = ballInMotion && _currentIndex >= cameraFollowStartIndex;
+
+      if (_followingBall)
+      {
+        float ballDelta = ball.Rb.position.y - firstHoopY;
+        _targetCameraY = Mathf.Max(ballDelta, _baseTargetCameraY);
+      }
+      else
+      {
+        _targetCameraY = _baseTargetCameraY;
       }
     }
 
@@ -303,6 +348,7 @@ namespace DunkShot
       if (ball.IsSettled() && ball.Rb.position.y <= _hoops[_currentIndex].MouthWorld.y)
       {
         ResetCurrentHoopRotation();
+        _baseTargetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
         ball.Stop();
         ball.SetKinematic(true);
         GameManager.Instance.SetState(GameState.Aiming);
@@ -357,7 +403,7 @@ namespace DunkShot
 
       CreateHoop(_currentIndex + 1, true, true);
 
-      _targetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
+      _baseTargetCameraY = _hoops[_currentIndex].MouthWorld.y - firstHoopY;
 
       float timer = 0f;
       while (timer < captureTimeout)
@@ -438,7 +484,7 @@ namespace DunkShot
       _shotTimer = 0f;
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
-      ball.Launch(launchDir * power);
+      ball.Launch(launchDir * power * _speedScale);
     }
 
     private void UpdateAiming()
@@ -463,7 +509,7 @@ namespace DunkShot
       }
 
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
-      Vector2 vel = launchDir * power;
+      Vector2 vel = launchDir * power * _speedScale;
       Vector2 gravity = Physics2D.gravity * ball.Rb.gravityScale;
       float damping = ball.Rb.linearDamping;
       float step = Time.fixedDeltaTime;

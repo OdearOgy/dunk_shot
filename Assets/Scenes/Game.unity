@@ -527,7 +527,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7196877982247827567, guid: 89e09f9a947254613ba62c1e037401f5, type: 3}
       propertyPath: dotSize
-      value: 0.15
+      value: 0.12
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -566,9 +566,9 @@ MonoBehaviour:
   ball: {fileID: 190469389}
   hoop: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
   powerMultiplier: 11
-  maxPower: 50
+  maxPower: 80
   minDrag: 0.1
-  maxDrag: 2
+  maxDrag: 2.5
   pressRadius: 1.5
   trajectoryPoints: 15
   trajectoryDotSpacingPerDrag: 0.5
@@ -578,12 +578,15 @@ MonoBehaviour:
   trajectoryCollisionMask:
     serializedVersion: 2
     m_Bits: 64
-  hoopVerticalSpacing: 2
+  hoopVerticalSpacing: 0.8
   hoopHorizontalOffset: 1.2
-  firstHoopY: -1.5
+  firstHoopY: -2
   hoopAimOffset: 0
-  captureTimeout: 1.6
-  cameraLerp: 6
+  captureTimeout: 0
+  airTimeScale: 1.6
+  cameraLerp: 10
+  cameraFollowStartIndex: 3
+  cameraFollowLerp: 4
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0

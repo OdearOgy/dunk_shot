@@ -9,6 +9,6 @@ PhysicsMaterial2D:
   m_Name: ball physics
   serializedVersion: 2
   friction: 0.13
-  bounciness: 0.48
+  bounciness: 0.4
   m_FrictionCombine: 1
   m_BounceCombine: 4
