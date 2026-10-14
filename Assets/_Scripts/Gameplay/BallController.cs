@@ -15,12 +15,51 @@ namespace DunkShot
     private readonly List<SpriteRenderer> _dots = new List<SpriteRenderer>();
     private Transform _dotRoot;
     private Sprite _runtimeDot;
+    private int _rimLayer;
+    private HoopController _ignoredHoop;
 
     public Rigidbody2D Rb => rb;
+    public bool TouchedRim { get; private set; }
+    public int BounceCount { get; private set; }
 
     private void Awake()
     {
       _dotRoot = new GameObject("TrajectoryDots").transform;
+      _rimLayer = LayerMask.NameToLayer("Obstacles");
+    }
+
+    public void ResetContacts()
+    {
+      TouchedRim = false;
+      BounceCount = 0;
+    }
+
+    public void IgnoreHoop(HoopController hoop)
+    {
+      _ignoredHoop = hoop;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Shooting)
+        return;
+
+      GameObject other = collision.collider.gameObject;
+
+      if (other.CompareTag("BOUNDARIES_FLOOR")
+       || other.CompareTag("BOUNDARIES_LEFT")
+       || other.CompareTag("BOUNDARIES_RIGHT"))
+      {
+        BounceCount++;
+        return;
+      }
+
+      HoopController hoop = collision.collider.GetComponentInParent<HoopController>();
+      if (hoop != null && hoop == _ignoredHoop)
+        return;
+
+      if (other.layer == _rimLayer)
+        TouchedRim = true;
     }
 
     private void OnDestroy()

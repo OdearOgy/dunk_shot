@@ -59,9 +59,10 @@ namespace DunkShot
     private float _bounciness;
 
     private int _currentIndex;
-    private int _score;
     private float _shotTimer;
     private float _dropTimer;
+
+    private readonly ScoreSystem _scores = new ScoreSystem();
 
     private float _camBaseY;
     private float _worldBaseY;
@@ -153,12 +154,14 @@ namespace DunkShot
       }
       _hoops.Clear();
 
-      _score = 0;
+      _scores.ResetRun();
       _currentIndex = 0;
       _aiming = false;
       _shotTimer = 0f;
 
-      _hud.SetScore(0);
+      _hud.SetScore(_scores.Score);
+      _hud.SetBest(_scores.Best);
+      _hud.SetStreak(0);
       _hud.HideGameOver();
 
       CreateHoop(0, false, false);
@@ -357,6 +360,9 @@ namespace DunkShot
 
     private void OnMiss()
     {
+      _scores.RegisterMiss();
+      _hud.SetStreak(0);
+
       if (_currentIndex == 0)
       {
         BeginDrop();
@@ -364,7 +370,7 @@ namespace DunkShot
       }
 
       GameManager.Instance.SetState(GameState.GameOver);
-      _hud.ShowGameOver(_score);
+      _hud.ShowGameOver(_scores.Score, _scores.Best);
     }
 
     public void OnBallScored(HoopController scoredHoop)
@@ -383,8 +389,11 @@ namespace DunkShot
     {
       ball.HideTrajectory();
 
-      _score++;
-      _hud.SetScore(_score);
+      ScoreResult result = _scores.RegisterMake(ball.TouchedRim, ball.BounceCount);
+      _hud.SetScore(result.Total);
+      _hud.SetBest(_scores.Best);
+      _hud.SetStreak(result.Kind == ScoreKind.Perfect ? result.PerfectStreak : 0);
+      ShowScoreFeedback(result);
 
       int scoredIndex = _currentIndex + 1;
       HoopController oldCurrent = _hoops[_currentIndex];
@@ -421,6 +430,25 @@ namespace DunkShot
 
       if (GameManager.Instance != null && GameManager.Instance.State == GameState.Scoring)
         GameManager.Instance.SetState(GameState.Aiming);
+    }
+
+    private void ShowScoreFeedback(ScoreResult result)
+    {
+      switch (result.Kind)
+      {
+        case ScoreKind.Perfect:
+          string label = result.PerfectStreak > 1 ? "PERFECT x" + result.PerfectStreak : "PERFECT";
+          _hud.ShowFeedback(label + "  +" + result.Points, new Color(1f, 0.85f, 0.3f, 1f));
+          break;
+
+        case ScoreKind.Bounce:
+          _hud.ShowFeedback("BOUNCES " + result.BounceCount + "  +" + result.Points, new Color(1f, 0.55f, 0.2f, 1f));
+          break;
+
+        default:
+          _hud.ShowFeedback("+" + result.Points, Color.white);
+          break;
+      }
     }
 
     private void HandlePress(Vector2 screenPos)
@@ -482,6 +510,8 @@ namespace DunkShot
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
 
       _shotTimer = 0f;
+      ball.ResetContacts();
+      ball.IgnoreHoop(_currentIndex >= 0 && _currentIndex < _hoops.Count ? _hoops[_currentIndex] : null);
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
       ball.Launch(launchDir * power * _speedScale);
