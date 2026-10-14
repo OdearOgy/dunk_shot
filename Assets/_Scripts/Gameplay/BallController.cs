@@ -45,6 +45,9 @@ namespace DunkShot
         return;
 
       GameObject other = collision.collider.gameObject;
+      HoopController hoop = collision.collider.GetComponentInParent<HoopController>();
+      bool ignored = hoop != null && hoop == _ignoredHoop;
+      Debug.Log($"[Ball] hit {other.name} tag={other.tag} layer={other.layer} hoop={(hoop != null)} ignored={ignored}");
 
       if (other.CompareTag("BOUNDARIES_FLOOR")
        || other.CompareTag("BOUNDARIES_LEFT")
@@ -54,8 +57,7 @@ namespace DunkShot
         return;
       }
 
-      HoopController hoop = collision.collider.GetComponentInParent<HoopController>();
-      if (hoop != null && hoop == _ignoredHoop)
+      if (ignored)
         return;
 
       if (other.layer == _rimLayer)

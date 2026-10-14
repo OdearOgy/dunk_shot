@@ -2,31 +2,23 @@ using UnityEngine;
 
 namespace DunkShot
 {
-  public enum ScoreKind
-  {
-    Normal,
-    Bounce,
-    Perfect
-  }
-
   public struct ScoreResult
   {
-    public ScoreKind Kind;
+    public bool Perfect;
     public int Points;
     public int Total;
     public int BounceCount;
     public int PerfectStreak;
+    public bool NewBest;
   }
 
   public class ScoreSystem
   {
     public const string BestScoreKey = "DunkShot.BestScore";
-    public const int PerfectBonusCap = 10;
 
     public int Score { get; private set; }
     public int Best { get; private set; }
     public int PerfectStreak { get; private set; }
-    public bool NewBest { get; private set; }
 
     public void Load()
     {
@@ -37,50 +29,37 @@ namespace DunkShot
     {
       Score = 0;
       PerfectStreak = 0;
-      NewBest = false;
     }
 
     public ScoreResult RegisterMake(bool touchedRim, int bounceCount)
     {
-      ScoreKind kind;
-      int points;
+      bool perfect = !touchedRim;
 
-      if (bounceCount > 0)
-      {
-        kind = ScoreKind.Bounce;
-        points = 1;
-        PerfectStreak = 0;
-      }
-      else if (touchedRim)
-      {
-        kind = ScoreKind.Normal;
-        points = 1;
-        PerfectStreak = 0;
-      }
-      else
-      {
-        kind = ScoreKind.Perfect;
+      if (perfect)
         PerfectStreak++;
-        points = Mathf.Min(PerfectStreak + 1, PerfectBonusCap);
-      }
+      else
+        PerfectStreak = 0;
 
+      int points = 1 + PerfectStreak + bounceCount;
       Score += points;
 
+      bool newBest = false;
       if (Score > Best)
       {
         Best = Score;
-        NewBest = true;
+        newBest = true;
         PlayerPrefs.SetInt(BestScoreKey, Best);
         PlayerPrefs.Save();
       }
 
       return new ScoreResult
       {
-        Kind = kind,
+        Perfect = perfect,
         Points = points,
         Total = Score,
         BounceCount = bounceCount,
-        PerfectStreak = PerfectStreak
+        PerfectStreak = PerfectStreak,
+        NewBest = newBest
       };
     }
 

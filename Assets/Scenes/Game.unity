@@ -548,14 +548,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DunkShot.GameController
   ball: {fileID: 190469389}
   hoop: {fileID: 8438779419516909762, guid: 6477771c890db47819f15e52688d3ce7, type: 3}
-  powerMultiplier: 11
-  maxPower: 80
-  minDrag: 0.1
-  maxDrag: 2.5
-  pressRadius: 1.5
-  trajectoryPoints: 15
+  powerMultiplier: 18
+  maxPower: 60
+  minDrag: 0.05
+  maxDrag: 1.38
+  pressRadius: 5
+  trajectoryPoints: 25
   trajectoryDotSpacingPerDrag: 0.5
-  maxTrajectoryDotSpacing: 0.4
+  maxTrajectoryDotSpacing: 0.5
   maxTrajectoryBounces: 3
   trajectoryBounciness: 5
   trajectoryCollisionMask:
@@ -566,10 +566,10 @@ MonoBehaviour:
   firstHoopY: -2
   hoopAimOffset: 0
   captureTimeout: 0
-  airTimeScale: 1.6
-  cameraLerp: 10
-  cameraFollowStartIndex: 3
-  cameraFollowLerp: 4
+  airTimeScale: 1.5
+  cameraLerp: 1
+  cameraFollowStartIndex: 0
+  cameraFollowLerp: 1
 --- !u!4 &1166863958
 Transform:
   m_ObjectHideFlags: 0

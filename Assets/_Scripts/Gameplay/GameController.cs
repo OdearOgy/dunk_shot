@@ -391,10 +391,14 @@ namespace DunkShot
       ball.HideTrajectory();
 
       ScoreResult result = _scores.RegisterMake(ball.TouchedRim, ball.BounceCount);
+      Debug.Log($"[Score] rim={ball.TouchedRim} bounces={ball.BounceCount} -> perfect={result.Perfect} +{result.Points} total={result.Total}");
       _hud.SetScore(result.Total);
       _hud.SetBest(_scores.Best);
-      _hud.SetStreak(result.Kind == ScoreKind.Perfect ? result.PerfectStreak : 0);
+      _hud.SetStreak(result.PerfectStreak);
       ShowScoreFeedback(result);
+
+      if (result.NewBest)
+        _hud.PlayBestCelebration();
 
       int scoredIndex = _currentIndex + 1;
       HoopController oldCurrent = _hoops[_currentIndex];
@@ -435,20 +439,25 @@ namespace DunkShot
 
     private void ShowScoreFeedback(ScoreResult result)
     {
-      switch (result.Kind)
+      Color gold = new Color(1f, 0.85f, 0.3f, 1f);
+      Color orange = new Color(1f, 0.55f, 0.2f, 1f);
+
+      if (result.Perfect && result.BounceCount > 0)
       {
-        case ScoreKind.Perfect:
-          string label = result.PerfectStreak > 1 ? "PERFECT x" + result.PerfectStreak : "PERFECT";
-          _hud.ShowFeedback(label + "  +" + result.Points, new Color(1f, 0.85f, 0.3f, 1f));
-          break;
-
-        case ScoreKind.Bounce:
-          _hud.ShowFeedback("BOUNCES " + result.BounceCount + "  +" + result.Points, new Color(1f, 0.55f, 0.2f, 1f));
-          break;
-
-        default:
-          _hud.ShowFeedback("+" + result.Points, Color.white);
-          break;
+        _hud.ShowFeedback("PERFECT x" + result.PerfectStreak + " + BOUNCES " + result.BounceCount + "  +" + result.Points, gold);
+      }
+      else if (result.Perfect)
+      {
+        string label = result.PerfectStreak > 1 ? "PERFECT x" + result.PerfectStreak : "PERFECT";
+        _hud.ShowFeedback(label + "  +" + result.Points, gold);
+      }
+      else if (result.BounceCount > 0)
+      {
+        _hud.ShowFeedback("BOUNCES " + result.BounceCount + "  +" + result.Points, orange);
+      }
+      else
+      {
+        _hud.ShowFeedback("+" + result.Points, Color.white);
       }
     }
 

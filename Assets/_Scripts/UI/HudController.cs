@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,9 +16,21 @@ namespace DunkShot
     private Text _gameOverHint;
     private Font _font;
 
+    private RectTransform _canvasRoot;
+    private Sprite _confettiSprite;
+
     private Coroutine _feedbackRoutine;
     private Coroutine _scorePopRoutine;
     private int _lastScore;
+
+    private static readonly Color[] ConfettiColors =
+    {
+      new Color(1f, 0.85f, 0.3f, 1f),
+      new Color(1f, 0.35f, 0.25f, 1f),
+      new Color(0.35f, 0.8f, 1f, 1f),
+      new Color(0.45f, 1f, 0.55f, 1f),
+      new Color(1f, 0.55f, 0.85f, 1f)
+    };
 
     private void Awake()
     {
@@ -35,6 +48,8 @@ namespace DunkShot
       Canvas canvas = canvasGo.AddComponent<Canvas>();
       canvas.renderMode = RenderMode.ScreenSpaceOverlay;
       canvas.sortingOrder = 100;
+
+      _canvasRoot = (RectTransform)canvasGo.transform;
 
       CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
       scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -167,6 +182,92 @@ namespace DunkShot
         StopCoroutine(_feedbackRoutine);
 
       _feedbackRoutine = StartCoroutine(FeedbackRoutine(message, color));
+    }
+
+    public void PlayBestCelebration()
+    {
+      if (_canvasRoot == null)
+        return;
+
+      StartCoroutine(ConfettiRoutine());
+    }
+
+    private IEnumerator ConfettiRoutine()
+    {
+      const int count = 28;
+      const float duration = 1.2f;
+      const float gravity = 2200f;
+
+      var pieces = new List<RectTransform>(count);
+      var velocities = new List<Vector2>(count);
+
+      for (int i = 0; i < count; i++)
+      {
+        GameObject go = new GameObject("Confetti");
+        go.transform.SetParent(_canvasRoot, false);
+
+        Image img = go.AddComponent<Image>();
+        img.sprite = GetConfettiSprite();
+        img.raycastTarget = false;
+        img.color = ConfettiColors[i % ConfettiColors.Length];
+
+        RectTransform rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(16f, 24f);
+        rt.anchoredPosition = new Vector2(Random.Range(-60f, 60f), -200f);
+        rt.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+
+        pieces.Add(rt);
+        velocities.Add(new Vector2(Random.Range(-420f, 420f), Random.Range(600f, 1300f)));
+      }
+
+      float timer = 0f;
+      while (timer < duration)
+      {
+        float dt = Time.deltaTime;
+        timer += dt;
+
+        float alpha = Mathf.Clamp01((duration - timer) / 0.5f);
+
+        for (int i = 0; i < pieces.Count; i++)
+        {
+          RectTransform rt = pieces[i];
+          Vector2 vel = velocities[i];
+          vel.y -= gravity * dt;
+          velocities[i] = vel;
+
+          rt.anchoredPosition += vel * dt;
+          rt.localRotation = Quaternion.Euler(0f, 0f, rt.localEulerAngles.z + 360f * dt);
+
+          Image img = rt.GetComponent<Image>();
+          Color c = img.color;
+          c.a = alpha;
+          img.color = c;
+        }
+
+        yield return null;
+      }
+
+      for (int i = 0; i < pieces.Count; i++)
+        Destroy(pieces[i].gameObject);
+    }
+
+    private Sprite GetConfettiSprite()
+    {
+      if (_confettiSprite != null)
+        return _confettiSprite;
+
+      Texture2D tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+      tex.filterMode = FilterMode.Point;
+      Color[] pixels = new Color[16];
+      for (int i = 0; i < pixels.Length; i++)
+        pixels[i] = Color.white;
+      tex.SetPixels(pixels);
+      tex.Apply();
+
+      _confettiSprite = Sprite.Create(tex, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 4f);
+      return _confettiSprite;
     }
 
     private IEnumerator FeedbackRoutine(string message, Color color)
