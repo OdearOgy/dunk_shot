@@ -41,17 +41,28 @@ namespace DunkShot
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Shooting)
-        return;
-
       GameObject other = collision.collider.gameObject;
       HoopController hoop = collision.collider.GetComponentInParent<HoopController>();
       bool ignored = hoop != null && hoop == _ignoredHoop;
       Debug.Log($"[Ball] hit {other.name} tag={other.tag} layer={other.layer} hoop={(hoop != null)} ignored={ignored}");
 
-      if (other.CompareTag("BOUNDARIES_FLOOR")
-       || other.CompareTag("BOUNDARIES_LEFT")
-       || other.CompareTag("BOUNDARIES_RIGHT"))
+      bool isRim = other.layer == _rimLayer;
+      bool isNet = other.name == "net";
+      bool isBoundary = other.CompareTag("BOUNDARIES_FLOOR")
+                     || other.CompareTag("BOUNDARIES_LEFT")
+                     || other.CompareTag("BOUNDARIES_RIGHT");
+
+      // Impact sounds fire regardless of state/ignore, so bounces inside the
+      // current hoop (intro drop, rattle-in) and through the net are audible.
+      if (isRim)
+        SoundManager.Instance?.PlayRimHit();
+      else if (isNet)
+        SoundManager.Instance?.PlayNetBrush();
+
+      if (GameManager.Instance == null || GameManager.Instance.State != GameState.Shooting)
+        return;
+
+      if (isBoundary)
       {
         BounceCount++;
         SoundManager.Instance?.PlayWallObstacle();
@@ -61,15 +72,8 @@ namespace DunkShot
       if (ignored)
         return;
 
-      if (other.layer == _rimLayer)
-      {
+      if (isRim)
         TouchedRim = true;
-        SoundManager.Instance?.PlayRimHit();
-      }
-      else if (other.name == "net")
-      {
-        SoundManager.Instance?.PlayNetBrush();
-      }
     }
 
     private void OnDestroy()

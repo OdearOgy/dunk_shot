@@ -693,7 +693,7 @@ MonoBehaviour:
     m_Bits: 64
   hoopVerticalSpacing: 0.8
   hoopHorizontalOffset: 1.2
-  firstHoopY: -2
+  firstHoopY: -1.3
   hoopAimOffset: 0
   captureTimeout: 0
   airTimeScale: 1.5
