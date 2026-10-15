@@ -492,7 +492,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   library: {fileID: 11400000, guid: 7a3c9e5b1f2d4a6b8c0d9e1f2a3b4c5d, type: 2}
-  sfxPoolSize: 6
+  sfxPoolSize: 20
 --- !u!114 &571385370
 MonoBehaviour:
   m_ObjectHideFlags: 0

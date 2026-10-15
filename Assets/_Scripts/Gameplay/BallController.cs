@@ -11,12 +11,15 @@ namespace DunkShot
     [SerializeField] private float dotSize = 0.11f;
     [SerializeField] private Color dotColor = Color.white;
     [SerializeField] private int dotSortingOrder = 0;
+    [Tooltip("How many times the ball may bounce on a net before it stops bouncing.")]
+    [SerializeField] private int maxNetBounces = 3;
 
     private readonly List<SpriteRenderer> _dots = new List<SpriteRenderer>();
     private Transform _dotRoot;
     private Sprite _runtimeDot;
     private int _rimLayer;
     private HoopController _ignoredHoop;
+    private int _netBounceCount;
 
     public Rigidbody2D Rb => rb;
     public bool TouchedRim { get; private set; }
@@ -32,6 +35,7 @@ namespace DunkShot
     {
       TouchedRim = false;
       BounceCount = 0;
+      _netBounceCount = 0;
     }
 
     public void IgnoreHoop(HoopController hoop)
@@ -57,7 +61,16 @@ namespace DunkShot
       if (isRim)
         SoundManager.Instance?.PlayRimHit();
       else if (isNet)
+      {
         SoundManager.Instance?.PlayNetBrush();
+
+        _netBounceCount++;
+        if (_netBounceCount > maxNetBounces)
+        {
+          rb.linearVelocity = Vector2.zero;
+          rb.angularVelocity = 0f;
+        }
+      }
 
       if (GameManager.Instance == null || GameManager.Instance.State != GameState.Shooting)
         return;
@@ -106,6 +119,7 @@ namespace DunkShot
 
     public void MoveTo(Vector2 pos)
     {
+      _netBounceCount = 0;
       rb.interpolation = RigidbodyInterpolation2D.None;
       rb.position = pos;
       transform.position = pos;
