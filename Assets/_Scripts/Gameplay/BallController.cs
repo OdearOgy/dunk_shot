@@ -66,6 +66,10 @@ namespace DunkShot
         TouchedRim = true;
         SoundManager.Instance?.PlayRimHit();
       }
+      else if (other.name == "net")
+      {
+        SoundManager.Instance?.PlayNetBrush();
+      }
     }
 
     private void OnDestroy()

@@ -371,6 +371,7 @@ namespace DunkShot
       }
 
       GameManager.Instance.SetState(GameState.GameOver);
+      SoundManager.Instance?.PlayGameOver();
       _hud.ShowGameOver(_scores.Score, _scores.Best);
     }
 
