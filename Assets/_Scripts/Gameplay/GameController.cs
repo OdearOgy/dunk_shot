@@ -59,9 +59,10 @@ namespace DunkShot
     private float _bounciness;
 
     private int _currentIndex;
-    private int _score;
     private float _shotTimer;
     private float _dropTimer;
+
+    private readonly ScoreSystem _scores = new ScoreSystem();
 
     private float _camBaseY;
     private float _worldBaseY;
@@ -131,6 +132,7 @@ namespace DunkShot
       if (_hud == null)
         _hud = gameObject.AddComponent<HudController>();
 
+      _scores.Load();
       StartRun();
     }
 
@@ -153,12 +155,14 @@ namespace DunkShot
       }
       _hoops.Clear();
 
-      _score = 0;
+      _scores.ResetRun();
       _currentIndex = 0;
       _aiming = false;
       _shotTimer = 0f;
 
-      _hud.SetScore(0);
+      _hud.SetScore(_scores.Score);
+      _hud.SetBest(_scores.Best);
+      _hud.SetStreak(0);
       _hud.HideGameOver();
 
       CreateHoop(0, false, false);
@@ -357,6 +361,9 @@ namespace DunkShot
 
     private void OnMiss()
     {
+      _scores.RegisterMiss();
+      _hud.SetStreak(0);
+
       if (_currentIndex == 0)
       {
         BeginDrop();
@@ -364,7 +371,8 @@ namespace DunkShot
       }
 
       GameManager.Instance.SetState(GameState.GameOver);
-      _hud.ShowGameOver(_score);
+      SoundManager.Instance?.PlayGameOver();
+      _hud.ShowGameOver(_scores.Score, _scores.Best);
     }
 
     public void OnBallScored(HoopController scoredHoop)
@@ -383,8 +391,25 @@ namespace DunkShot
     {
       ball.HideTrajectory();
 
-      _score++;
-      _hud.SetScore(_score);
+      ScoreResult result = _scores.RegisterMake(ball.TouchedRim, ball.BounceCount);
+      Debug.Log($"[Score] rim={ball.TouchedRim} bounces={ball.BounceCount} -> perfect={result.Perfect} +{result.Points} total={result.Total}");
+
+      SoundManager.Instance?.PlayScoreSwish();
+
+      if (result.Perfect)
+        SoundManager.Instance?.PlayPerfectStreak(result.PerfectStreak);
+      else if (result.BounceCount > 0)
+        SoundManager.Instance?.PlayScoreBounce();
+      else
+        SoundManager.Instance?.PlayScoreSimple();
+
+      _hud.SetScore(result.Total);
+      _hud.SetBest(_scores.Best);
+      _hud.SetStreak(result.PerfectStreak);
+      ShowScoreFeedback(result);
+
+      if (result.NewBest)
+        _hud.PlayBestCelebration();
 
       int scoredIndex = _currentIndex + 1;
       HoopController oldCurrent = _hoops[_currentIndex];
@@ -421,6 +446,30 @@ namespace DunkShot
 
       if (GameManager.Instance != null && GameManager.Instance.State == GameState.Scoring)
         GameManager.Instance.SetState(GameState.Aiming);
+    }
+
+    private void ShowScoreFeedback(ScoreResult result)
+    {
+      Color gold = new Color(1f, 0.85f, 0.3f, 1f);
+      Color orange = new Color(1f, 0.55f, 0.2f, 1f);
+
+      if (result.Perfect && result.BounceCount > 0)
+      {
+        _hud.ShowFeedback("PERFECT x" + result.PerfectStreak + " + BOUNCES " + result.BounceCount + "  +" + result.Points, gold);
+      }
+      else if (result.Perfect)
+      {
+        string label = result.PerfectStreak > 1 ? "PERFECT x" + result.PerfectStreak : "PERFECT";
+        _hud.ShowFeedback(label + "  +" + result.Points, gold);
+      }
+      else if (result.BounceCount > 0)
+      {
+        _hud.ShowFeedback("BOUNCES " + result.BounceCount + "  +" + result.Points, orange);
+      }
+      else
+      {
+        _hud.ShowFeedback("+" + result.Points, Color.white);
+      }
     }
 
     private void HandlePress(Vector2 screenPos)
@@ -482,8 +531,11 @@ namespace DunkShot
       float power = Mathf.Min(dragDist * powerMultiplier, maxPower);
 
       _shotTimer = 0f;
+      ball.ResetContacts();
+      ball.IgnoreHoop(_currentIndex >= 0 && _currentIndex < _hoops.Count ? _hoops[_currentIndex] : null);
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
+      SoundManager.Instance?.PlayRelease(Mathf.Clamp01(power / maxPower));
       ball.Launch(launchDir * power * _speedScale);
     }
 

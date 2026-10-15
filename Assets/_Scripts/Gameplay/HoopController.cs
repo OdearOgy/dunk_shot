@@ -160,6 +160,7 @@ namespace DunkShot
 
     public void PlaySpawnPop()
     {
+      SoundManager.Instance?.PlayBasketSpawn();
       StartCoroutine(SpawnPopRoutine());
     }
 

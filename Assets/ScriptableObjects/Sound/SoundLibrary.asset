@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43e71f5c56164fbab4489b1a0828a6e0, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
+  buttonClick: {fileID: 8300000, guid: 680d6cb1d22c144828198a5198fe5519, type: 3}
+  rimHit: {fileID: 8300000, guid: 730c02bb692e143c5acb288be08b6721, type: 3}
+  scoreSwish: {fileID: 8300000, guid: 0f2029da9465c4ee1986e8e1ca10c2c2, type: 3}
+  netBrush0: {fileID: 8300000, guid: 74a2bf8eb6d8048d7a5d881ec927df9f, type: 3}
+  netBrush1: {fileID: 8300000, guid: 7ae3f44df258f493d8a6e5ea717f9039, type: 3}
+  netBrush2: {fileID: 8300000, guid: 0c5cfc7fb125a4bde853696d65c36f0e, type: 3}
+  bouncerHit1: {fileID: 8300000, guid: 20e6bd08eb61346c29351e7ef352f79f, type: 3}
+  bouncerHit2: {fileID: 8300000, guid: 9a831fcefc8b440b4bbed9da2b264a5f, type: 3}
+  bouncerHit3: {fileID: 8300000, guid: 8bd3629f431494d3b99eed9d4055fb7b, type: 3}
+  bouncerHit4: {fileID: 8300000, guid: 1ec13b8974be645a5a52b1af690423ba, type: 3}
+  bouncerHit5: {fileID: 8300000, guid: df513a969ea0e4c57be02bfe3c94ea0a, type: 3}
+  wallObstacle: {fileID: 8300000, guid: 1a195c168232e4e90ac6b461c4675626, type: 3}
+  releaseLow: {fileID: 8300000, guid: fb5b544a8cfa047e2ab2a0606d054195, type: 3}
+  releaseMid: {fileID: 8300000, guid: 4d49e01af0fa74b6cb206433920d2d87, type: 3}
+  releaseHigh: {fileID: 8300000, guid: 2c29972de46e448e49fb5dd5db62e279, type: 3}
+  scoreSimple: {fileID: 8300000, guid: a8d5f0d1759634cf4ae924f9d11719f9, type: 3}
+  scoreBounce: {fileID: 8300000, guid: 7f60892604fdb4efd90e86072a4850c6, type: 3}
+  scorePerfect1: {fileID: 8300000, guid: 78effcba0b19f419daa05fe400884266, type: 3}
+  scorePerfect2: {fileID: 8300000, guid: 4cadd74c75e88474baf45bd2fe507993, type: 3}
+  scorePerfect3: {fileID: 8300000, guid: fe3af74291b8543d2b8962887dfaa6f6, type: 3}
+  scorePerfect4: {fileID: 8300000, guid: 98b90424385db4b75a9e536fd4cb1623, type: 3}
+  scorePerfect5: {fileID: 8300000, guid: c6a77f7b7328242afb236d2786984808, type: 3}
+  scorePerfect6: {fileID: 8300000, guid: 6509e330fb4ce493c9c1e47708769297, type: 3}
+  scorePerfect7: {fileID: 8300000, guid: c267ff5b1ade74249aed66d23a409613, type: 3}
+  scorePerfect8: {fileID: 8300000, guid: 160ca4154ef1740259d1d79e4d78b366, type: 3}
+  scorePerfect9: {fileID: 8300000, guid: 9c156545978454b0db2ec87a7bf88312, type: 3}
+  scorePerfect10: {fileID: 8300000, guid: b801755ec86554c4fa6609427eb3ee2a, type: 3}
+  starMultiplier2: {fileID: 8300000, guid: 8942fce3578094ee6af23ebf31ff3a2f, type: 3}
+  starMultiplier3: {fileID: 8300000, guid: e8ed7a7fd7c12477eb94231f2906f8cb, type: 3}
+  starMultiplier4: {fileID: 8300000, guid: 18fa566fed0a3461da1746b29504b937, type: 3}
+  basketSpawn: {fileID: 8300000, guid: 04038a636a39146b9a1cff3d003d1167, type: 3}
+  burnStart: {fileID: 8300000, guid: 46baaa4ff6cd8445b9832bfae7cc2fb7, type: 3}
+  burnOnBasketTouch: {fileID: 8300000, guid: bd770e0a4d5a747818baf9ee4328221b, type: 3}
+  fireballRelease1: {fileID: 8300000, guid: 5d680eb9112ed4cbaad67543c1a86ea0, type: 3}
+  fireballRelease2: {fileID: 8300000, guid: b0e1d0e92a0564f4fb431427d4bbb8ba, type: 3}
+  fireballRelease3: {fileID: 8300000, guid: 1e2cd058ef60c45e7969455159b1e287, type: 3}
+  confettiBurst1: {fileID: 8300000, guid: a99a809bf3eb647358521fb902eca428, type: 3}
+  confettiBurst2: {fileID: 8300000, guid: 9c9b0a3dbb85849b2a2d9f8d60708a42, type: 3}
+  logo: {fileID: 8300000, guid: 45523475018c6477ead44738731845dc, type: 3}
+  gameOver: {fileID: 8300000, guid: 16d656dceebfb4d13a8a4f6f00598df9, type: 3}
+  coin: {fileID: 8300000, guid: 8113678ec4d864428b6df9ef2923cea9, type: 3}
