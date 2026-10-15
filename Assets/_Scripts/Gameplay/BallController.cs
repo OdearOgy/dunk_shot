@@ -54,6 +54,7 @@ namespace DunkShot
        || other.CompareTag("BOUNDARIES_RIGHT"))
       {
         BounceCount++;
+        SoundManager.Instance?.PlayWallObstacle();
         return;
       }
 
@@ -61,7 +62,10 @@ namespace DunkShot
         return;
 
       if (other.layer == _rimLayer)
+      {
         TouchedRim = true;
+        SoundManager.Instance?.PlayRimHit();
+      }
     }
 
     private void OnDestroy()

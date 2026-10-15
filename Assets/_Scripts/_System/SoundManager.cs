@@ -59,9 +59,9 @@ public class SoundManager : MonoBehaviour
 
   public void PlayPerfectStreak(int streak)
   {
-    AudioClip clip = null;
+    AudioClip clip;
 
-    switch (streak)
+    switch (Mathf.Clamp(streak, 1, 10))
     {
       case 1: clip = library?.scorePerfect1; break;
       case 2: clip = library?.scorePerfect2; break;

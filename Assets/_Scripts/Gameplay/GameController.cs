@@ -392,6 +392,16 @@ namespace DunkShot
 
       ScoreResult result = _scores.RegisterMake(ball.TouchedRim, ball.BounceCount);
       Debug.Log($"[Score] rim={ball.TouchedRim} bounces={ball.BounceCount} -> perfect={result.Perfect} +{result.Points} total={result.Total}");
+
+      SoundManager.Instance?.PlayScoreSwish();
+
+      if (result.Perfect)
+        SoundManager.Instance?.PlayPerfectStreak(result.PerfectStreak);
+      else if (result.BounceCount > 0)
+        SoundManager.Instance?.PlayScoreBounce();
+      else
+        SoundManager.Instance?.PlayScoreSimple();
+
       _hud.SetScore(result.Total);
       _hud.SetBest(_scores.Best);
       _hud.SetStreak(result.PerfectStreak);
@@ -524,6 +534,7 @@ namespace DunkShot
       ball.IgnoreHoop(_currentIndex >= 0 && _currentIndex < _hoops.Count ? _hoops[_currentIndex] : null);
       GameManager.Instance.SetState(GameState.Shooting);
       ball.SetKinematic(false);
+      SoundManager.Instance?.PlayRelease(Mathf.Clamp01(power / maxPower));
       ball.Launch(launchDir * power * _speedScale);
     }
 
